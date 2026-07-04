@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+:root {
+  /* Sacred ISKCON-inspired palette */
+  --color-primary: #9B2335;      /* Deep maroon */
+  --color-accent: #FF7A1A;       /* Warm saffron */
+  --color-gold: #C9A961;         /* Soft temple gold */
+  --color-bg: #FDF8F0;           /* Warm cream */
+  --color-surface: #FFFFFF;
+  --color-text: #3F2A1E;         /* Warm dark brown */
+  --color-text-muted: #6B5B4F;
+  --color-border: #E8DFD0;
+  --color-success: #2E6B4A;      /* Calm green */
+
+  --font-playfair: "Playfair Display", Georgia, serif;
+  --font-inter: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-accent: var(--color-accent);
+  --color-gold: var(--color-gold);
+  --color-bg: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-text: var(--color-text);
+  --color-text-muted: var(--color-text-muted);
+  --color-border: var(--color-border);
+  --color-success: var(--color-success);
+}
+
+/* Base */
+body {
+  font-family: var(--font-inter);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: var(--font-playfair);
+}
+
+/* Sacred form and component styles */
+.sacred-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 4px 20px -4px rgb(0 0 0 / 0.06);
+}
+
+.sacred-button {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sacred-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px -2px rgb(155 35 53 / 0.25);
+}
+
+.sacred-button-primary {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+.sacred-button-primary:hover {
+  background-color: #7a1c29;
+}
+
+.sacred-button-accent {
+  background-color: var(--color-accent);
+  color: white;
+}
+
+.sacred-input {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  transition: all 0.2s ease;
+}
+
+.sacred-input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.1);
+  outline: none;
+}
+
+.lotus-icon {
+  transition: transform 0.3s ease;
+}
+
+.match-score {
+  background: linear-gradient(135deg, var(--color-gold), var(--color-accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Modal */
+.modal-backdrop {
+  animation: fadeIn 0.15s ease-out;
+}
+
+.modal-content {
+  animation: scaleIn 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from { 
+    opacity: 0; 
+    transform: scale(0.96) translateY(10px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: scale(1) translateY(0); 
+  }
+}
+
+/* Devotional subtle touches */
+.interest-note {
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+/* Responsive dashboard sidebar */
+@media (max-width: 1024px) {
+  .dashboard-sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+  .dashboard-sidebar.open {
+    transform: translateX(0);
+  }
+}

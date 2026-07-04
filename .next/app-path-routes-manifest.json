@@ -1,0 +1,23 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/auth/[...all]/route": "/api/auth/[...all]",
+  "/api/resend-verification/route": "/api/resend-verification",
+  "/api/socket/io/route": "/api/socket/io",
+  "/check-email/page": "/check-email",
+  "/dashboard/account-management/page": "/dashboard/account-management",
+  "/dashboard/admin/page": "/dashboard/admin",
+  "/dashboard/discover/[profileId]/page": "/dashboard/discover/[profileId]",
+  "/dashboard/discover/page": "/dashboard/discover",
+  "/dashboard/messages/page": "/dashboard/messages",
+  "/dashboard/page": "/dashboard",
+  "/dashboard/profile/page": "/dashboard/profile",
+  "/dashboard/requests/page": "/dashboard/requests",
+  "/favicon.ico/route": "/favicon.ico",
+  "/forgot-password/page": "/forgot-password",
+  "/login/page": "/login",
+  "/page": "/",
+  "/reset-password/page": "/reset-password",
+  "/signup/page": "/signup",
+  "/verify-email/page": "/verify-email"
+}

@@ -1,0 +1,1 @@
+{"version":3,"sources":["../../../../.next-internal/server/app/dashboard/messages/page/actions.js%20%28server%20actions%20loader%29"],"sourcesContent":["export {sendMessage as '6057fa3600f055d27e085e3fdeec5caef496d7b6e0'} from 'ACTIONS_MODULE0'\n"],"names":[],"mappings":"6CAAA,IAAA,EAAA,EAAA,CAAA,CAAA"}

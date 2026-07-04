@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: devoteematch-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-devoteematch}
+      POSTGRES_USER: ${POSTGRES_USER:-devoteematch}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-devoteematch}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devoteematch -d devoteematch"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mailpit:
+    image: axllent/mailpit
+    container_name: devoteematch-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"  # SMTP server (dev only)
+      - "127.0.0.1:8025:8025"  # Web UI (dev only)
+    # No volume needed for Mailpit in local dev (emails are ephemeral)
+
+volumes:
+  postgres_data:

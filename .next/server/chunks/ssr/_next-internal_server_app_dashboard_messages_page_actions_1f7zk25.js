@@ -1,0 +1,3 @@
+module.exports=[9719,a=>a.a(async(b,c)=>{try{var d=a.i(14583),e=b([d]);[d]=e.then?(await e)():e,a.s([]),c()}catch(a){c(a)}},!1),29295,a=>a.a(async(b,c)=>{try{var d=a.i(9719),e=a.i(14583),f=b([d,e]);[d,e]=f.then?(await f)():f,a.s(["6057fa3600f055d27e085e3fdeec5caef496d7b6e0",()=>e.sendMessage]),c()}catch(a){c(a)}},!1)];
+
+//# sourceMappingURL=_next-internal_server_app_dashboard_messages_page_actions_1f7zk25.js.map

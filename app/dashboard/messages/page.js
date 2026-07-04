@@ -1,0 +1,160 @@
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { headers } from "next/headers";
+import Link from "next/link";
+import MessageInput from "@/components/MessageInput";
+import MessageThread from "@/components/MessageThread";
+import { canAccessMatchmaking, getMatchmakingAccessState } from "@/lib/verification";
+import TempleAccessNotice from "@/components/TempleAccessNotice";
+
+export const dynamic = 'force-dynamic';
+
+export default async function Messages({ searchParams }) {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return <div>Please log in to view messages.</div>;
+
+  const userId = session.user.id;
+  const currentUser = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!currentUser) {
+    return <div>Error loading profile.</div>;
+  }
+
+  if (!canAccessMatchmaking(currentUser)) {
+    const accessState = getMatchmakingAccessState(currentUser);
+    return (
+      <div>
+        <div className="flex justify-between mb-4">
+          <h1 className="text-3xl font-semibold tracking-tight">Messages</h1>
+          <Link href="/dashboard" className="text-sm text-[#9B2335] hover:underline">← Overview</Link>
+        </div>
+
+        <TempleAccessNotice
+          badge={accessState === "awaiting_temple_review" ? "Temple Review Pending" : "Profile Locked"}
+          title="Messaging unlocks after temple review."
+          description="You can continue completing your profile now. Direct messages stay hidden until the temple administration verifies your profile details."
+          primaryHref="/dashboard/profile"
+          primaryLabel="Complete My Profile"
+          secondaryHref="/dashboard"
+          secondaryLabel="Back to Overview"
+        />
+      </div>
+    );
+  }
+
+  const params = await searchParams;
+  const selectedConnectionId = params.connectionId;
+
+  const connections = await prisma.connection.findMany({
+    where: {
+      status: 'ACCEPTED',
+      OR: [
+        { senderId: userId },
+        { receiverId: userId },
+      ],
+    },
+    include: {
+      sender: true,
+      receiver: true,
+      messages: {
+        orderBy: { createdAt: 'desc' },
+        take: 1,
+      },
+    },
+    orderBy: { updatedAt: 'desc' },
+  });
+
+  let selectedConnection = null;
+  let messages = [];
+
+  if (selectedConnectionId) {
+    selectedConnection = await prisma.connection.findFirst({
+      where: {
+        id: selectedConnectionId,
+        status: 'ACCEPTED',
+        OR: [{ senderId: userId }, { receiverId: userId }],
+      },
+      include: {
+        sender: true,
+        receiver: true,
+      },
+    });
+
+    if (selectedConnection) {
+      messages = await prisma.message.findMany({
+        where: { connectionId: selectedConnectionId },
+        orderBy: { createdAt: 'asc' },
+        include: { sender: true },
+      });
+    }
+  }
+
+  const otherUser = selectedConnection 
+    ? (selectedConnection.sender.id === userId ? selectedConnection.receiver : selectedConnection.sender)
+    : null;
+
+  return (
+    <div className="h-[calc(100vh-120px)] flex flex-col">
+      <div className="flex justify-between mb-4">
+        <h1 className="text-3xl font-semibold tracking-tight">Messages</h1>
+        <Link href="/dashboard" className="text-sm text-[#9B2335] hover:underline">← Overview</Link>
+      </div>
+
+      <div className="flex-1 flex border border-[#E8DFD0] rounded-2xl overflow-hidden bg-white">
+        <div className="w-72 border-r border-[#E8DFD0] overflow-y-auto">
+          <div className="p-4 border-b border-[#E8DFD0] font-medium text-sm">Your Sacred Connections</div>
+          
+          {connections.length > 0 ? (
+            connections.map((conn) => {
+              const other = conn.sender.id === userId ? conn.receiver : conn.sender;
+              const lastMsg = conn.messages[0];
+              const isSelected = conn.id === selectedConnectionId;
+
+              return (
+                <Link 
+                  key={conn.id} 
+                  href={`/dashboard/messages?connectionId=${conn.id}`}
+                  className={`block px-4 py-3 border-b border-[#E8DFD0] hover:bg-[#FDF8F0] ${isSelected ? 'bg-[#FDF8F0]' : ''}`}
+                >
+                  <div className="font-medium">{other.name}</div>
+                  <div className="text-xs text-[#6B5B4F] truncate">
+                    {lastMsg ? lastMsg.content : 'No messages yet'}
+                  </div>
+                </Link>
+              );
+            })
+          ) : (
+            <div className="p-4 text-sm text-[#6B5B4F]">
+              No accepted connections yet.<br />
+              Go to Discover to express interest.
+            </div>
+          )}
+        </div>
+
+        <div className="flex-1 flex flex-col">
+          {selectedConnection && otherUser ? (
+            <>
+              <div className="p-4 border-b border-[#E8DFD0] font-medium">
+                Conversation with {otherUser.name}
+              </div>
+
+              <MessageThread 
+                initialMessages={messages} 
+                connectionId={selectedConnection.id} 
+                currentUserId={userId} 
+              />
+
+              <MessageInput connectionId={selectedConnection.id} />
+            </>
+          ) : (
+            <div className="flex-1 flex items-center justify-center text-[#6B5B4F]">
+              Select a connection from the sidebar to start chatting.
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

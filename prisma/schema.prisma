@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Better Auth + DevoteeMatch schema
+
+enum ConnectionStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  // Better Auth fields
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  name          String
+  image         String?   // for compatibility
+  role          String    @default("user") // user | temple_admin
+
+  // Password handled by Better Auth
+  // Custom matrimonial fields
+  gender        String    // male | female
+  dob           DateTime
+  height        String?   // e.g. "5'10\"" or "178 cm"
+  maritalStatus String?   @default("single")
+
+  // Location
+  country       String?
+  city          String?   // used as location in many places
+  location      String?   // alias for compatibility
+
+  // Professional
+  education     String?
+  profession    String?
+
+  // Spiritual
+  iskconAffiliation String?
+  temple            String?
+  spiritualName     String?
+  isInitiated       Boolean   @default(false)
+  dikshaYear        Int?
+  initiatingGuru    String?
+  yearsPractice     Int?
+  chantingRounds    Int?
+  sadhanaDetails    String?   @db.Text
+  devotionalInterests String? @db.Text
+  bio               String?   @db.Text
+
+  // Lifestyle
+  isVegetarian  Boolean   @default(true)
+  isVegan       Boolean   @default(false)
+
+  // Profile media (demo: base64)
+  profilePhoto  String?   @db.Text
+
+  // Preferences for matching (JSON for flexibility)
+  preferences   Json?
+
+  // Verification
+  verificationStatus String? @default("pending") // pending, verified, trusted, temple_verified
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  sentConnections     Connection[] @relation("SentConnections")
+  receivedConnections Connection[] @relation("ReceivedConnections")
+  sentMessages        Message[]    @relation("SentMessages")
+
+  // Better Auth relations
+  sessions            Session[]
+  accounts            Account[]
+}
+
+model Connection {
+  id          String           @id @default(cuid())
+  senderId    String
+  sender      User             @relation("SentConnections", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId  String
+  receiver    User             @relation("ReceivedConnections", fields: [receiverId], references: [id], onDelete: Cascade)
+  status      ConnectionStatus @default(PENDING)
+  note        String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  messages Message[]
+
+  @@unique([senderId, receiverId])
+  @@index([receiverId, status])
+  @@index([senderId, status])
+  @@index([senderId])
+}
+
+model Message {
+  id           String     @id @default(cuid())
+  connectionId String
+  connection   Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  senderId     String
+  sender       User       @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  content      String     @db.Text
+  createdAt    DateTime   @default(now())
+}
+
+// Better Auth required models
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?   @db.Text
+  refreshToken          String?   @db.Text
+  idToken               String?   @db.Text
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+

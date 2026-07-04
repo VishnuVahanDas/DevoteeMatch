@@ -1,0 +1,17 @@
+{
+  "node": {
+    "6057fa3600f055d27e085e3fdeec5caef496d7b6e0": {
+      "workers": {
+        "app/dashboard/messages/page": {
+          "moduleId": 29295,
+          "async": true,
+          "exportedName": "sendMessage",
+          "filename": "lib/actions.js"
+        }
+      },
+      "exportedName": "sendMessage",
+      "filename": "lib/actions.js"
+    }
+  },
+  "edge": {}
+}

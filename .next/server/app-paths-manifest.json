@@ -1,0 +1,23 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/auth/[...all]/route": "app/api/auth/[...all]/route.js",
+  "/api/resend-verification/route": "app/api/resend-verification/route.js",
+  "/api/socket/io/route": "app/api/socket/io/route.js",
+  "/check-email/page": "app/check-email/page.js",
+  "/dashboard/account-management/page": "app/dashboard/account-management/page.js",
+  "/dashboard/admin/page": "app/dashboard/admin/page.js",
+  "/dashboard/discover/[profileId]/page": "app/dashboard/discover/[profileId]/page.js",
+  "/dashboard/discover/page": "app/dashboard/discover/page.js",
+  "/dashboard/messages/page": "app/dashboard/messages/page.js",
+  "/dashboard/page": "app/dashboard/page.js",
+  "/dashboard/profile/page": "app/dashboard/profile/page.js",
+  "/dashboard/requests/page": "app/dashboard/requests/page.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/forgot-password/page": "app/forgot-password/page.js",
+  "/login/page": "app/login/page.js",
+  "/page": "app/page.js",
+  "/reset-password/page": "app/reset-password/page.js",
+  "/signup/page": "app/signup/page.js",
+  "/verify-email/page": "app/verify-email/page.js"
+}

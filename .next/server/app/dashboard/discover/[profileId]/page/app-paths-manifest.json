@@ -1,0 +1,3 @@
+{
+  "/dashboard/discover/[profileId]/page": "app/dashboard/discover/[profileId]/page.js"
+}

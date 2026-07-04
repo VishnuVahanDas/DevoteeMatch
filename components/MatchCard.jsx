@@ -1,0 +1,98 @@
+'use client';
+
+import { useState } from 'react';
+import { calculateCompatibility, getAge } from '@/lib/matching';
+import { toast } from 'sonner';
+import Link from 'next/link';
+
+export default function MatchCard({ match, currentUser, expressInterestAction }) {
+  const [isExpressing, setIsExpressing] = useState(false);
+  const [interestSent, setInterestSent] = useState(false);
+
+  const age = getAge(match.dob);
+  const compatibility = calculateCompatibility(currentUser, match);
+  const isTempleAdmin = currentUser?.role === "temple_admin";
+
+  const handleExpressInterest = async () => {
+    if (!expressInterestAction) return;
+    setIsExpressing(true);
+    try {
+      const result = await expressInterestAction(match.id);
+      if (result && result.success) {
+        setInterestSent(true);
+        toast.success('Your interest has been offered with humility. They will be notified respectfully.');
+      } else {
+        toast.error((result && result.error) || 'Could not express interest.');
+      }
+    } catch (err) {
+      toast.error('Something went wrong. Please try again.');
+    } finally {
+      setIsExpressing(false);
+    }
+  };
+
+  const badges = [];
+  if (match.isInitiated) badges.push('Initiated');
+  if (match.chantingRounds) badges.push(`${match.chantingRounds} rounds`);
+  if (match.temple) badges.push(match.temple);
+
+  return (
+    <div className="sacred-card p-6 rounded-2xl flex flex-col">
+      <div className="flex items-start gap-4 mb-4">
+        {match.profilePhoto ? (
+          <img 
+            src={match.profilePhoto} 
+            alt={match.name} 
+            className="w-16 h-16 rounded-full object-cover border border-[#E8DFD0] flex-shrink-0" 
+          />
+        ) : (
+          <div className="w-16 h-16 rounded-full bg-[#E8DFD0] flex items-center justify-center text-2xl flex-shrink-0">🙏</div>
+        )}
+        <div className="flex-1 min-w-0">
+          <div className="font-medium text-lg truncate">{match.name}</div>
+          <div className="text-sm text-[#6B5B4F]">{age} • {match.city || match.location || 'Location not set'}</div>
+          {match.temple && <div className="text-xs text-[#9B2335] mt-0.5">{match.temple}</div>}
+        </div>
+        <div className="text-right">
+          <div className="match-score text-3xl font-semibold tabular-nums tracking-[-1px]">{compatibility}</div>
+          <div className="text-[10px] text-[#6B5B4F] -mt-1">compat</div>
+        </div>
+      </div>
+
+      {badges.length > 0 && (
+        <div className="flex flex-wrap gap-1 mb-4">
+          {badges.slice(0, 3).map((badge, i) => (
+            <span key={i} className="text-xs px-2 py-0.5 bg-[#FDF8F0] border border-[#E8DFD0] rounded-full text-[#6B5B4F]">
+              {badge}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-auto flex gap-2">
+        <Link 
+          href={`/dashboard/discover/${encodeURIComponent(match.id)}`} 
+          className="flex-1 text-center text-sm border border-[#E8DFD0] hover:bg-[#FDF8F0] py-2 rounded-full"
+        >
+          View Profile
+        </Link>
+        
+        {!isTempleAdmin ? (
+          interestSent ? (
+            <div className="flex-1 text-center text-sm bg-[#E8DFD0] text-[#6B5B4F] py-2 rounded-full">
+              Interest Sent
+            </div>
+          ) : (
+            <button 
+              onClick={handleExpressInterest}
+              disabled={isExpressing}
+              className="flex-1 text-sm sacred-button sacred-button-primary py-2 rounded-full disabled:opacity-60"
+            >
+              {isExpressing ? "Sending..." : "Express Interest"}
+            </button>
+          )
+        ) : null}
+      </div>
+    </div>
+  );
+}

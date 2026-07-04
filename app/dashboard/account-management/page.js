@@ -1,0 +1,55 @@
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { headers } from "next/headers";
+import Link from "next/link";
+import AccountManagementSection from "@/components/AccountManagementSection";
+
+export const dynamic = 'force-dynamic';
+
+function getSearchParamValue(searchParams, key) {
+  const value = searchParams?.[key];
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function AccountManagementPage({ searchParams }) {
+  const session = await auth.api.getSession({ headers: await headers() });
+
+  if (!session) {
+    return <div>Please log in.</div>;
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { email: true },
+  });
+
+  if (!user) {
+    return <div>Error loading account settings.</div>;
+  }
+
+  const resolvedSearchParams = (await searchParams) || {};
+  const passwordChanged = getSearchParamValue(resolvedSearchParams, 'passwordChanged') === '1';
+  const passwordError = getSearchParamValue(resolvedSearchParams, 'passwordError') || '';
+  const deleteError = getSearchParamValue(resolvedSearchParams, 'deleteError') || '';
+
+  return (
+    <div>
+      <div className="flex justify-between mb-6 gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">Account Management</h1>
+          <p className="mt-2 text-sm text-[#6B5B4F]">
+            Manage your password and permanently delete your DevoteeMatch account from here.
+          </p>
+        </div>
+        <Link href="/dashboard/profile" className="text-sm text-[#9B2335] hover:underline">Back to Profile</Link>
+      </div>
+
+      <AccountManagementSection
+        email={user.email}
+        passwordChanged={passwordChanged}
+        passwordError={passwordError}
+        deleteError={deleteError}
+      />
+    </div>
+  );
+}
