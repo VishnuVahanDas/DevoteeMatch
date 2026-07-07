@@ -72,6 +72,18 @@
       "exportedName": "acceptConnection",
       "filename": "lib/actions.js"
     },
+    "40b625903fe7d2d6bfa1ef254ca30d9f867090596d": {
+      "workers": {
+        "app/dashboard/admin/page": {
+          "moduleId": 68341,
+          "async": true,
+          "exportedName": "permanentlyDeleteTempleProfile",
+          "filename": "lib/actions.js"
+        }
+      },
+      "exportedName": "permanentlyDeleteTempleProfile",
+      "filename": "lib/actions.js"
+    },
     "40ba36667d26417d68bcc8fe5547418ff73ef509a9": {
       "workers": {
         "app/dashboard/admin/page": {

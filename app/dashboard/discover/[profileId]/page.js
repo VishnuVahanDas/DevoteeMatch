@@ -146,6 +146,15 @@ export default async function DiscoverProfilePage({ params }) {
       profilePhoto: true,
       verificationStatus: true,
       role: true,
+      profilePhotos: {
+        orderBy: { order: 'asc' },
+        select: {
+          id: true,
+          url: true,
+          isPrimary: true,
+          order: true,
+        },
+      },
     },
   });
 
@@ -182,6 +191,10 @@ export default async function DiscoverProfilePage({ params }) {
   if (profile.isInitiated) badges.push("Initiated");
   if (profile.chantingRounds) badges.push(`${profile.chantingRounds} rounds`);
   if (profile.temple) badges.push(profile.temple);
+
+  const allPhotos = profile.profilePhotos || [];
+  const sortedPhotos = [...allPhotos].sort((a, b) => a.order - b.order);
+  const galleryImages = sortedPhotos.length > 1 ? sortedPhotos : [];
 
   return (
     <div>
@@ -252,6 +265,34 @@ export default async function DiscoverProfilePage({ params }) {
               </div>
             </div>
           </section>
+
+          {/* Photo Gallery Thumbnails */}
+          {galleryImages.length > 1 && (
+            <section className="sacred-card p-6 rounded-2xl">
+              <h2 className="text-lg font-semibold tracking-tight mb-4">Photos ({galleryImages.length})</h2>
+              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+                {galleryImages.map((photo, idx) => (
+                  <div
+                    key={photo.id}
+                    className={`relative rounded-xl overflow-hidden border-2 ${
+                      photo.isPrimary ? 'border-[#9B2335] ring-1 ring-[#9B2335]/20' : 'border-[#E8DFD0]'
+                    }`}
+                  >
+                    <img
+                      src={photo.url}
+                      alt={`${profile.name}'s photo ${idx + 1}`}
+                      className="w-full aspect-[3/4] object-cover"
+                    />
+                    {photo.isPrimary && (
+                      <div className="absolute bottom-1 left-1 bg-[#9B2335]/80 text-white text-[9px] font-medium px-1.5 py-0.5 rounded">
+                        Primary
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           <div className="grid gap-6 lg:grid-cols-2">
             <InfoSection title="Spiritual Details">

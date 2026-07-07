@@ -27,7 +27,7 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/profile/page": {
-          "moduleId": 92125,
+          "moduleId": 6796,
           "async": true,
           "exportedName": "deleteAccount",
           "filename": "lib/actions.js"
@@ -69,7 +69,7 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/profile/page": {
-          "moduleId": 92125,
+          "moduleId": 6796,
           "async": true,
           "exportedName": "getConnectionStatus",
           "filename": "lib/actions.js"
@@ -111,7 +111,7 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/profile/page": {
-          "moduleId": 92125,
+          "moduleId": 6796,
           "async": true,
           "exportedName": "approveTempleProfile",
           "filename": "lib/actions.js"
@@ -153,7 +153,7 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/profile/page": {
-          "moduleId": 92125,
+          "moduleId": 6796,
           "async": true,
           "exportedName": "changePassword",
           "filename": "lib/actions.js"
@@ -195,7 +195,7 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/profile/page": {
-          "moduleId": 92125,
+          "moduleId": 6796,
           "async": true,
           "exportedName": "updateProfile",
           "filename": "lib/actions.js"
@@ -237,7 +237,7 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/profile/page": {
-          "moduleId": 92125,
+          "moduleId": 6796,
           "async": true,
           "exportedName": "acceptConnection",
           "filename": "lib/actions.js"
@@ -251,6 +251,48 @@
       },
       "filename": "lib/actions.js",
       "exportedName": "acceptConnection"
+    },
+    "40b625903fe7d2d6bfa1ef254ca30d9f867090596d": {
+      "workers": {
+        "app/dashboard/account-management/page": {
+          "moduleId": 61328,
+          "async": true,
+          "exportedName": "permanentlyDeleteTempleProfile",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/admin/page": {
+          "moduleId": 68341,
+          "async": true,
+          "exportedName": "permanentlyDeleteTempleProfile",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/discover/[profileId]/page": {
+          "moduleId": 45769,
+          "async": true,
+          "exportedName": "permanentlyDeleteTempleProfile",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/discover/page": {
+          "moduleId": 9021,
+          "async": true,
+          "exportedName": "permanentlyDeleteTempleProfile",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/profile/page": {
+          "moduleId": 6796,
+          "async": true,
+          "exportedName": "permanentlyDeleteTempleProfile",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/requests/page": {
+          "moduleId": 56992,
+          "async": true,
+          "exportedName": "permanentlyDeleteTempleProfile",
+          "filename": "lib/actions.js"
+        }
+      },
+      "filename": "lib/actions.js",
+      "exportedName": "permanentlyDeleteTempleProfile"
     },
     "40ba36667d26417d68bcc8fe5547418ff73ef509a9": {
       "workers": {
@@ -279,7 +321,7 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/profile/page": {
-          "moduleId": 92125,
+          "moduleId": 6796,
           "async": true,
           "exportedName": "declineConnection",
           "filename": "lib/actions.js"
@@ -321,7 +363,7 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/profile/page": {
-          "moduleId": 92125,
+          "moduleId": 6796,
           "async": true,
           "exportedName": "expressInterest",
           "filename": "lib/actions.js"
@@ -369,7 +411,7 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/profile/page": {
-          "moduleId": 92125,
+          "moduleId": 6796,
           "async": true,
           "exportedName": "sendMessage",
           "filename": "lib/actions.js"
@@ -383,6 +425,54 @@
       },
       "filename": "lib/actions.js",
       "exportedName": "sendMessage"
+    },
+    "4006739760230a1cee2dd778fa1ceef6689ac574df": {
+      "workers": {
+        "app/dashboard/profile/page": {
+          "moduleId": 6796,
+          "async": true,
+          "exportedName": "deletePhoto",
+          "filename": "lib/photo-actions.js"
+        }
+      },
+      "filename": "lib/photo-actions.js",
+      "exportedName": "deletePhoto"
+    },
+    "400a2c73c4544895cd4ef8ee805229c5b21813a521": {
+      "workers": {
+        "app/dashboard/profile/page": {
+          "moduleId": 6796,
+          "async": true,
+          "exportedName": "reorderPhotos",
+          "filename": "lib/photo-actions.js"
+        }
+      },
+      "filename": "lib/photo-actions.js",
+      "exportedName": "reorderPhotos"
+    },
+    "40265099a0ed1072e755b6eb85fd9ca75e65687216": {
+      "workers": {
+        "app/dashboard/profile/page": {
+          "moduleId": 6796,
+          "async": true,
+          "exportedName": "uploadPhotos",
+          "filename": "lib/photo-actions.js"
+        }
+      },
+      "filename": "lib/photo-actions.js",
+      "exportedName": "uploadPhotos"
+    },
+    "409e864e9fc9628a1f137ea57fdae3431421e3889b": {
+      "workers": {
+        "app/dashboard/profile/page": {
+          "moduleId": 6796,
+          "async": true,
+          "exportedName": "setPrimaryPhoto",
+          "filename": "lib/photo-actions.js"
+        }
+      },
+      "filename": "lib/photo-actions.js",
+      "exportedName": "setPrimaryPhoto"
     }
   },
   "edge": {},

@@ -6,6 +6,7 @@ import MessageInput from "@/components/MessageInput";
 import MessageThread from "@/components/MessageThread";
 import { canAccessMatchmaking, getMatchmakingAccessState } from "@/lib/verification";
 import TempleAccessNotice from "@/components/TempleAccessNotice";
+import ViewProfileLink from "@/components/ViewProfileLink";
 
 export const dynamic = 'force-dynamic';
 
@@ -113,16 +114,18 @@ export default async function Messages({ searchParams }) {
               const isSelected = conn.id === selectedConnectionId;
 
               return (
-                <Link 
-                  key={conn.id} 
-                  href={`/dashboard/messages?connectionId=${conn.id}`}
-                  className={`block px-4 py-3 border-b border-[#E8DFD0] hover:bg-[#FDF8F0] ${isSelected ? 'bg-[#FDF8F0]' : ''}`}
+                <div
+                  key={conn.id}
+                  className={`px-4 py-3 border-b border-[#E8DFD0] hover:bg-[#FDF8F0] ${isSelected ? 'bg-[#FDF8F0]' : ''}`}
                 >
-                  <div className="font-medium">{other.name}</div>
-                  <div className="text-xs text-[#6B5B4F] truncate">
-                    {lastMsg ? lastMsg.content : 'No messages yet'}
-                  </div>
-                </Link>
+                  <Link href={`/dashboard/messages?connectionId=${conn.id}`} className="block">
+                    <div className="font-medium">{other.name}</div>
+                    <div className="text-xs text-[#6B5B4F] truncate">
+                      {lastMsg ? lastMsg.content : 'No messages yet'}
+                    </div>
+                  </Link>
+                  <ViewProfileLink userId={other.id} className="inline-block mt-1 text-xs text-[#9B2335] hover:underline" />
+                </div>
               );
             })
           ) : (
@@ -136,8 +139,9 @@ export default async function Messages({ searchParams }) {
         <div className="flex-1 flex flex-col">
           {selectedConnection && otherUser ? (
             <>
-              <div className="p-4 border-b border-[#E8DFD0] font-medium">
-                Conversation with {otherUser.name}
+              <div className="p-4 border-b border-[#E8DFD0] font-medium flex items-center justify-between">
+                <span>Conversation with {otherUser.name}</span>
+                <ViewProfileLink userId={otherUser.id} />
               </div>
 
               <MessageThread 

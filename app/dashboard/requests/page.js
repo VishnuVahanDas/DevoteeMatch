@@ -5,6 +5,7 @@ import { acceptConnection, declineConnection } from "@/lib/actions";
 import Link from "next/link";
 import { canAccessMatchmaking, getMatchmakingAccessState } from "@/lib/verification";
 import TempleAccessNotice from "@/components/TempleAccessNotice";
+import ViewProfileLink from "@/components/ViewProfileLink";
 
 export const dynamic = 'force-dynamic';
 
@@ -80,14 +81,9 @@ export default async function ConnectionRequests() {
                 <div className="font-medium">{conn.sender.name}</div>
                 <div className="text-xs text-[#6B5B4F]">{conn.sender.city || conn.sender.location}</div>
                 <div className="flex flex-wrap gap-2 mt-2">
-                  <Link
-                    href={`/dashboard/discover/${encodeURIComponent(conn.sender.id)}`}
-                    className="text-xs px-3 py-1 border border-[#E8DFD0] rounded-full hover:bg-[#FDF8F0]"
-                  >
-                    View Profile
-                  </Link>
+                  <ViewProfileLink userId={conn.sender.id} />
                   <form action={acceptConnection.bind(null, conn.id)}>
-                    <button type="submit" className="text-xs px-3 py-1 bg-[#2E6B4A] text-white rounded-full">Accept with Joy</button>
+                    <button type="submit" className="text-xs px-3 py-1 bg-[#2E6B4A] text-white rounded-full">Accept</button>
                   </form>
                   <form action={declineConnection.bind(null, conn.id)}>
                     <button type="submit" className="text-xs px-3 py-1 border border-[#E8DFD0] rounded-full">Decline Respectfully</button>
@@ -104,7 +100,8 @@ export default async function ConnectionRequests() {
             sent.map((conn) => (
               <div key={conn.id} className="border-b border-[#E8DFD0] py-3 last:border-0">
                 <div className="font-medium">{conn.receiver.name}</div>
-                <div className="text-xs text-[#6B5B4F]">Interest sent • Awaiting response</div>
+                <div className="text-xs text-[#6B5B4F] mb-2">Interest sent • Awaiting response</div>
+                <ViewProfileLink userId={conn.receiver.id} />
               </div>
             ))
           ) : <p className="text-sm text-[#6B5B4F]">No pending sent interests.</p>}
@@ -118,7 +115,10 @@ export default async function ConnectionRequests() {
               return (
                 <div key={conn.id} className="border-b border-[#E8DFD0] py-3 last:border-0">
                   <div className="font-medium">{other.name}</div>
-                  <Link href="/dashboard/messages" className="text-xs text-[#9B2335] hover:underline">Begin Conversation →</Link>
+                  <div className="flex flex-wrap gap-2 mt-2 items-center">
+                    <ViewProfileLink userId={other.id} />
+                    <Link href="/dashboard/messages" className="text-xs text-[#9B2335] hover:underline">Begin Conversation →</Link>
+                  </div>
                 </div>
               );
             })

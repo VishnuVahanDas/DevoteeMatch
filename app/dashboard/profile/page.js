@@ -2,10 +2,12 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
 import { updateProfile } from "@/lib/actions";
+import { uploadPhotos, setPrimaryPhoto, deletePhoto, reorderPhotos } from "@/lib/photo-actions";
 import { splitDisplayName } from "@/lib/name";
 import Link from "next/link";
 import { VERIFICATION_STATUSES, USER_ROLES } from "@/lib/verification";
 import RepeatableTable from "@/components/RepeatableTable";
+import PhotoGallery from "@/components/PhotoGallery";
 
 export const dynamic = 'force-dynamic';
 
@@ -207,6 +209,11 @@ export default async function MyProfile({ searchParams }) {
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
+    include: {
+      profilePhotos: {
+        orderBy: { order: 'asc' },
+      },
+    },
   });
 
   if (!user) return <div>Error loading profile.</div>;
@@ -468,18 +475,20 @@ export default async function MyProfile({ searchParams }) {
           </div>
         </SectionCard>
 
-        <SectionCard title="Profile Photo" description="Current photo and simple data URL upload support for the demo.">
-          <p className="text-sm text-[#6B5B4F] mb-4">Current photo (base64 demo):</p>
-
-          {user.profilePhoto && (
-            <img src={user.profilePhoto} alt="Current" className="w-24 h-24 rounded-full object-cover mb-4 border border-[#E8DFD0]" />
-          )}
-
-          <div>
-            <label className="block text-sm font-medium mb-1.5">Upload New Photo</label>
-            <input name="profilePhoto" type="file" accept="image/jpeg,image/png,image/gif,image/webp" className="sacred-input w-full rounded-xl px-4 py-3 text-sm" />
-            <p className="text-xs text-[#6B5B4F] mt-1">JPEG, PNG, GIF, or WebP. Max 3 MB. Leave blank to keep existing photo.</p>
-          </div>
+        <SectionCard title="Photo Gallery" description="Upload multiple photos. The first one is your primary profile picture. Drag to reorder.">
+          <PhotoGallery
+            photos={user.profilePhotos.map((p) => ({
+              id: p.id,
+              url: p.url,
+              isPrimary: p.isPrimary,
+              order: p.order,
+            }))}
+            uploadAction={uploadPhotos}
+            setPrimaryAction={setPrimaryPhoto}
+            deleteAction={deletePhoto}
+            reorderAction={reorderPhotos}
+            maxPhotos={10}
+          />
         </SectionCard>
 
         <div className="flex flex-wrap gap-3">
