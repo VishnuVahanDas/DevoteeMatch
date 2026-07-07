@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { changePassword, deleteAccount } from "@/lib/actions";
+import { changePassword, deleteAccount, updateMobileNumber, requestEmailChange } from "@/lib/actions";
 
 function FormField({
   label,
@@ -11,6 +11,7 @@ function FormField({
   autoComplete = "",
   minLength,
   maxLength,
+  defaultValue,
 }) {
   return (
     <div>
@@ -26,6 +27,7 @@ function FormField({
         autoComplete={autoComplete}
         minLength={minLength}
         maxLength={maxLength}
+        defaultValue={defaultValue}
         className="sacred-input w-full rounded-xl px-4 py-3 text-[15px]"
       />
       {helpText ? <p className="mt-1 text-xs text-[#6B5B4F]">{helpText}</p> : null}
@@ -49,9 +51,15 @@ function AlertBanner({ tone = "neutral", children }) {
 
 export default function AccountManagementSection({
   email,
+  mobile,
   passwordChanged = false,
   passwordError = "",
   deleteError = "",
+  mobileUpdated = false,
+  mobileError = "",
+  emailChangeRequested = false,
+  emailChangeError = "",
+  emailChanged = false,
 }) {
   return (
     <section className="sacred-card mt-8 rounded-2xl p-8">
@@ -59,7 +67,7 @@ export default function AccountManagementSection({
         <div className="text-xs uppercase tracking-[2px] text-[#9B2335] mb-2">Account Management</div>
         <h2 className="text-2xl font-semibold tracking-tight">Security and account controls</h2>
         <p className="mt-1 text-sm text-[#6B5B4F]">
-          Update your password or permanently close your DevoteeMatch account.
+          Update your contact details, password, or permanently close your DevoteeMatch account.
         </p>
       </div>
 
@@ -73,6 +81,96 @@ export default function AccountManagementSection({
         {deleteError ? (
           <AlertBanner tone="danger">{deleteError}</AlertBanner>
         ) : null}
+        {mobileUpdated ? (
+          <AlertBanner tone="success">Mobile number updated successfully.</AlertBanner>
+        ) : null}
+        {mobileError ? (
+          <AlertBanner tone="danger">{mobileError}</AlertBanner>
+        ) : null}
+        {emailChangeRequested ? (
+          <AlertBanner tone="success">
+            If that address isn&apos;t already in use, we sent a confirmation link to it. Your current email stays active until you verify the link.
+          </AlertBanner>
+        ) : null}
+        {emailChangeError ? (
+          <AlertBanner tone="danger">{emailChangeError}</AlertBanner>
+        ) : null}
+        {emailChanged ? (
+          <AlertBanner tone="success">Your email address has been verified and updated.</AlertBanner>
+        ) : null}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2 mb-6">
+        <form action={updateMobileNumber} className="rounded-2xl border border-[#E8DFD0] bg-[#FFFDF8] p-6">
+          <div className="mb-5">
+            <h3 className="text-lg font-semibold tracking-tight">Mobile Number</h3>
+            <p className="mt-1 text-sm text-[#6B5B4F]">
+              Only you and Temple Admin can see this. Used for account contact purposes.
+            </p>
+          </div>
+
+          <FormField
+            label="Mobile Number"
+            name="mobile"
+            type="tel"
+            placeholder="9876543210"
+            defaultValue={mobile || ""}
+            required
+            autoComplete="tel"
+            helpText="10-digit Indian mobile number starting with 6, 7, 8, or 9."
+          />
+
+          <div className="mt-6">
+            <button
+              type="submit"
+              className="sacred-button sacred-button-primary rounded-full px-6 py-3 text-sm font-medium"
+            >
+              Update Mobile Number
+            </button>
+          </div>
+        </form>
+
+        <form action={requestEmailChange} className="rounded-2xl border border-[#E8DFD0] bg-[#FFFDF8] p-6">
+          <div className="mb-5">
+            <h3 className="text-lg font-semibold tracking-tight">Email Address</h3>
+            <p className="mt-1 text-sm text-[#6B5B4F]">
+              Only you and Temple Admin can see this.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium mb-1.5">Current Email</label>
+              <input
+                type="email"
+                value={email || ""}
+                disabled
+                className="sacred-input w-full rounded-xl px-4 py-3 text-[15px] opacity-70"
+              />
+            </div>
+            <FormField
+              label="New Email"
+              name="newEmail"
+              type="email"
+              placeholder="new-address@example.com"
+              required
+              autoComplete="email"
+            />
+          </div>
+
+          <p className="mt-4 text-xs text-[#6B5B4F]">
+            Your email will change only after you verify the link sent to your new email address.
+          </p>
+
+          <div className="mt-6">
+            <button
+              type="submit"
+              className="sacred-button sacred-button-primary rounded-full px-6 py-3 text-sm font-medium"
+            >
+              Send Verification Link
+            </button>
+          </div>
+        </form>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

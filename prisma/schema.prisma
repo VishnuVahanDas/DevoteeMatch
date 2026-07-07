@@ -22,6 +22,7 @@ model User {
   name          String
   image         String?   // for compatibility
   role          String    @default("user") // user | temple_admin
+  mobile        String?   @unique // Indian mobile number, 10 digits starting 6-9
 
   // Password handled by Better Auth
   // Custom matrimonial fields

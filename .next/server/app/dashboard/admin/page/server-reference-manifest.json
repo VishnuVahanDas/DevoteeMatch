@@ -12,6 +12,18 @@
       "exportedName": "deleteAccount",
       "filename": "lib/actions.js"
     },
+    "40456e53d3d2d72063c9805d029406766742147f3b": {
+      "workers": {
+        "app/dashboard/admin/page": {
+          "moduleId": 68341,
+          "async": true,
+          "exportedName": "updateMobileNumber",
+          "filename": "lib/actions.js"
+        }
+      },
+      "exportedName": "updateMobileNumber",
+      "filename": "lib/actions.js"
+    },
     "4046bf785c57c39ee7fd1814e1fc5ce1e6ed591a6a": {
       "workers": {
         "app/dashboard/admin/page": {
@@ -58,6 +70,18 @@
         }
       },
       "exportedName": "updateProfile",
+      "filename": "lib/actions.js"
+    },
+    "4099d3b55581eeb639bc84f745fe6ee946d26eb7c2": {
+      "workers": {
+        "app/dashboard/admin/page": {
+          "moduleId": 68341,
+          "async": true,
+          "exportedName": "requestEmailChange",
+          "filename": "lib/actions.js"
+        }
+      },
+      "exportedName": "requestEmailChange",
       "filename": "lib/actions.js"
     },
     "409fd94fcb479243a0454ad0c622ff14cdd9bab5dd": {

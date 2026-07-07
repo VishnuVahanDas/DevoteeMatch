@@ -42,6 +42,48 @@
       "filename": "lib/actions.js",
       "exportedName": "deleteAccount"
     },
+    "40456e53d3d2d72063c9805d029406766742147f3b": {
+      "workers": {
+        "app/dashboard/account-management/page": {
+          "moduleId": 61328,
+          "async": true,
+          "exportedName": "updateMobileNumber",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/admin/page": {
+          "moduleId": 68341,
+          "async": true,
+          "exportedName": "updateMobileNumber",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/discover/[profileId]/page": {
+          "moduleId": 45769,
+          "async": true,
+          "exportedName": "updateMobileNumber",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/discover/page": {
+          "moduleId": 9021,
+          "async": true,
+          "exportedName": "updateMobileNumber",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/profile/page": {
+          "moduleId": 6796,
+          "async": true,
+          "exportedName": "updateMobileNumber",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/requests/page": {
+          "moduleId": 56992,
+          "async": true,
+          "exportedName": "updateMobileNumber",
+          "filename": "lib/actions.js"
+        }
+      },
+      "filename": "lib/actions.js",
+      "exportedName": "updateMobileNumber"
+    },
     "4046bf785c57c39ee7fd1814e1fc5ce1e6ed591a6a": {
       "workers": {
         "app/dashboard/account-management/page": {
@@ -209,6 +251,48 @@
       },
       "filename": "lib/actions.js",
       "exportedName": "updateProfile"
+    },
+    "4099d3b55581eeb639bc84f745fe6ee946d26eb7c2": {
+      "workers": {
+        "app/dashboard/account-management/page": {
+          "moduleId": 61328,
+          "async": true,
+          "exportedName": "requestEmailChange",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/admin/page": {
+          "moduleId": 68341,
+          "async": true,
+          "exportedName": "requestEmailChange",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/discover/[profileId]/page": {
+          "moduleId": 45769,
+          "async": true,
+          "exportedName": "requestEmailChange",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/discover/page": {
+          "moduleId": 9021,
+          "async": true,
+          "exportedName": "requestEmailChange",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/profile/page": {
+          "moduleId": 6796,
+          "async": true,
+          "exportedName": "requestEmailChange",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/requests/page": {
+          "moduleId": 56992,
+          "async": true,
+          "exportedName": "requestEmailChange",
+          "filename": "lib/actions.js"
+        }
+      },
+      "filename": "lib/actions.js",
+      "exportedName": "requestEmailChange"
     },
     "409fd94fcb479243a0454ad0c622ff14cdd9bab5dd": {
       "workers": {

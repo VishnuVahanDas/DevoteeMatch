@@ -13,6 +13,7 @@ import { DevotionalLogo, LotusIcon } from "@/components/DevotionalLogo";
 import { ArrowLeft, Upload, X } from "lucide-react";
 import { signUp } from "@/lib/auth-client";
 import { buildDisplayName } from "@/lib/name";
+import { isValidIndianMobile, normalizeIndianMobile } from "@/lib/mobile";
 
 /**
  * Calculate age from a date string (YYYY-MM-DD).
@@ -36,6 +37,10 @@ const signupSchema = z.object({
   firstName: z.string().min(2, "Please enter your first name"),
   surname: z.string().min(2, "Please enter your surname"),
   email: z.string().email("Please enter a valid email"),
+  mobile: z.string().min(1, "Mobile number is required").refine(
+    (val) => isValidIndianMobile(val),
+    "Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9"
+  ),
   password: z.string().min(8, "Password must be at least 8 characters"),
   gender: z.enum(["male", "female"], { required_error: "Please select your gender" }),
   dob: z.string().min(1, "Date of birth is required").refine((val) => {
@@ -59,8 +64,13 @@ function isDuplicateEmailError(error) {
     code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL" ||
     message.includes("already exists") ||
     message.includes("use another email") ||
-    status === 422
+    (status === 422 && !message.includes("mobile"))
   );
+}
+
+function getMobileErrorMessage(error) {
+  const message = String(error?.message || error?.body?.message || error?.data?.message || "");
+  return message.toLowerCase().includes("mobile") ? message : "";
 }
 
 export default function SignupPage() {
@@ -139,9 +149,16 @@ export default function SignupPage() {
         preferences,
         // location handled as city
         location: data.location,
+        mobile: normalizeIndianMobile(data.mobile),
       });
 
       if (result.error) {
+        const mobileErrorMessage = getMobileErrorMessage(result.error);
+        if (mobileErrorMessage) {
+          toast.error(mobileErrorMessage);
+          return;
+        }
+
         if (isDuplicateEmailError(result.error)) {
           const resendResponse = await fetch("/api/resend-verification", {
             method: "POST",
@@ -226,6 +243,11 @@ export default function SignupPage() {
                 <Label>Email Address <span className="text-[#9B2335]">*</span></Label>
                 <Input type="email" {...register("email")} placeholder="you@example.com" />
                 {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email.message}</p>}
+              </div>
+              <div>
+                <Label>Mobile Number <span className="text-[#9B2335]">*</span></Label>
+                <Input type="tel" {...register("mobile")} placeholder="9876543210" />
+                {errors.mobile && <p className="text-xs text-red-600 mt-1">{errors.mobile.message}</p>}
               </div>
               <div>
                 <Label>Password <span className="text-[#9B2335]">*</span></Label>

@@ -57,8 +57,8 @@ export default async function Messages({ searchParams }) {
       ],
     },
     include: {
-      sender: true,
-      receiver: true,
+      sender: { select: { id: true, name: true } },
+      receiver: { select: { id: true, name: true } },
       messages: {
         orderBy: { createdAt: 'desc' },
         take: 1,
@@ -78,8 +78,8 @@ export default async function Messages({ searchParams }) {
         OR: [{ senderId: userId }, { receiverId: userId }],
       },
       include: {
-        sender: true,
-        receiver: true,
+        sender: { select: { id: true, name: true } },
+        receiver: { select: { id: true, name: true } },
       },
     });
 
@@ -87,7 +87,7 @@ export default async function Messages({ searchParams }) {
       messages = await prisma.message.findMany({
         where: { connectionId: selectedConnectionId },
         orderBy: { createdAt: 'asc' },
-        include: { sender: true },
+        select: { id: true, connectionId: true, senderId: true, content: true, createdAt: true },
       });
     }
   }

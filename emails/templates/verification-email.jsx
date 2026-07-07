@@ -13,8 +13,24 @@ import {
 } from "@react-email/components";
 import * as React from "react";
 
-export default function VerificationEmail({ url, name = "Devotee" }) {
-  const previewText = "Verify your email to join DevoteeMatch";
+export default function VerificationEmail({
+  url,
+  name = "Devotee",
+  heading,
+  introText,
+  buttonLabel = "Verify Email Address",
+  footerNote,
+  previewText = "Verify your email to join DevoteeMatch",
+}) {
+  const resolvedHeading = heading || `Verify your email, ${name}`;
+  const resolvedIntro = introText || (
+    "Thank you for creating a profile on DevoteeMatch. To complete your registration and " +
+    "begin discovering spiritually compatible matches, please verify your email address."
+  );
+  const resolvedFooterNote = footerNote || (
+    "If you did not create an account with DevoteeMatch, you can safely ignore this email. " +
+    "This link will expire in 24 hours for your security."
+  );
 
   return (
     <Html>
@@ -28,11 +44,10 @@ export default function VerificationEmail({ url, name = "Devotee" }) {
             <Text style={tagline}>by ISKCON Temple</Text>
           </Section>
 
-          <Heading style={h1}>Verify your email, {name}</Heading>
+          <Heading style={h1}>{resolvedHeading}</Heading>
 
           <Text style={text}>
-            Thank you for creating a profile on DevoteeMatch. To complete your registration and 
-            begin discovering spiritually compatible matches, please verify your email address.
+            {resolvedIntro}
           </Text>
 
           <Section style={buttonContainer}>
@@ -40,7 +55,7 @@ export default function VerificationEmail({ url, name = "Devotee" }) {
               href={url}
               style={button}
             >
-              Verify Email Address
+              {buttonLabel}
             </Button>
           </Section>
 
@@ -52,8 +67,7 @@ export default function VerificationEmail({ url, name = "Devotee" }) {
           <Hr style={hr} />
 
           <Text style={footer}>
-            If you did not create an account with DevoteeMatch, you can safely ignore this email.
-            This link will expire in 24 hours for your security.
+            {resolvedFooterNote}
           </Text>
 
           <Text style={footer}>

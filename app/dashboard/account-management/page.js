@@ -20,7 +20,7 @@ export default async function AccountManagementPage({ searchParams }) {
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { email: true },
+    select: { email: true, mobile: true },
   });
 
   if (!user) {
@@ -31,6 +31,11 @@ export default async function AccountManagementPage({ searchParams }) {
   const passwordChanged = getSearchParamValue(resolvedSearchParams, 'passwordChanged') === '1';
   const passwordError = getSearchParamValue(resolvedSearchParams, 'passwordError') || '';
   const deleteError = getSearchParamValue(resolvedSearchParams, 'deleteError') || '';
+  const mobileUpdated = getSearchParamValue(resolvedSearchParams, 'mobileUpdated') === '1';
+  const mobileError = getSearchParamValue(resolvedSearchParams, 'mobileError') || '';
+  const emailChangeRequested = getSearchParamValue(resolvedSearchParams, 'emailChangeRequested') === '1';
+  const emailChangeError = getSearchParamValue(resolvedSearchParams, 'emailChangeError') || '';
+  const emailChanged = getSearchParamValue(resolvedSearchParams, 'emailChanged') === '1';
 
   return (
     <div>
@@ -46,9 +51,15 @@ export default async function AccountManagementPage({ searchParams }) {
 
       <AccountManagementSection
         email={user.email}
+        mobile={user.mobile}
         passwordChanged={passwordChanged}
         passwordError={passwordError}
         deleteError={deleteError}
+        mobileUpdated={mobileUpdated}
+        mobileError={mobileError}
+        emailChangeRequested={emailChangeRequested}
+        emailChangeError={emailChangeError}
+        emailChanged={emailChanged}
       />
     </div>
   );

@@ -44,15 +44,17 @@ export default async function ConnectionRequests() {
     );
   }
 
+  const profileCardSelect = { select: { id: true, name: true, city: true, location: true } };
+
   const received = await prisma.connection.findMany({
     where: { receiverId: userId, status: 'PENDING' },
-    include: { sender: true },
+    include: { sender: profileCardSelect },
     orderBy: { createdAt: 'desc' },
   });
 
   const sent = await prisma.connection.findMany({
     where: { senderId: userId, status: 'PENDING' },
-    include: { receiver: true },
+    include: { receiver: profileCardSelect },
     orderBy: { createdAt: 'desc' },
   });
 
@@ -61,7 +63,7 @@ export default async function ConnectionRequests() {
       status: 'ACCEPTED',
       OR: [{ senderId: userId }, { receiverId: userId }],
     },
-    include: { sender: true, receiver: true },
+    include: { sender: profileCardSelect, receiver: profileCardSelect },
     orderBy: { updatedAt: 'desc' },
   });
 

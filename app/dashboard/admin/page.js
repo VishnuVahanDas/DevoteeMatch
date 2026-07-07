@@ -60,6 +60,7 @@ export default async function TempleReviewPage({ searchParams }) {
       id: true,
       name: true,
       email: true,
+      mobile: true,
       gender: true,
       dob: true,
       city: true,
@@ -292,6 +293,7 @@ function ProfileCard({ profile }) {
 
           <div className="mt-5 flex flex-col gap-1 text-xs text-[#6B5B4F]">
             <span>Applicant email: {profile.email}</span>
+            <span>Applicant mobile: {profile.mobile || 'Not provided'}</span>
             <span>Submitted: {profile.createdAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
           </div>
         </div>

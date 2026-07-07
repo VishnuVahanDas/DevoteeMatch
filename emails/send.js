@@ -178,6 +178,28 @@ export async function sendVerificationEmail({ to, url, name }) {
   });
 }
 
+export async function sendEmailChangeVerificationEmail({ to, url, name }) {
+  await sendEmail({
+    to,
+    subject: "Confirm your new email address for DevoteeMatch",
+    react: VerificationEmail({
+      url,
+      name,
+      previewText: "Confirm the new email address for your DevoteeMatch account",
+      heading: `Confirm your new email, ${name}`,
+      introText:
+        "A change of email address was requested from your DevoteeMatch account. To confirm this " +
+        "new address, please verify it below. Your current email stays active until you do.",
+      buttonLabel: "Confirm New Email Address",
+      footerNote:
+        "If you did not request this change, you can safely ignore this email and your current " +
+        "email address will remain unchanged. This link will expire in 1 hour for your security.",
+    }),
+    url,
+    type: "email-change-verification",
+  });
+}
+
 export async function sendResetPasswordEmail({ to, url, name }) {
   await sendEmail({
     to,
