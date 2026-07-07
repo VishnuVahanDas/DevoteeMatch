@@ -14,6 +14,8 @@ import {
 } from "@/lib/verification";
 import TempleAccessNotice from "@/components/TempleAccessNotice";
 import DiscoverProfileActions from "@/components/DiscoverProfileActions";
+import FullQuestionnaireDetails from "@/components/FullQuestionnaireDetails";
+import { getQuestionnaireSections } from "@/lib/profile-questionnaire";
 
 export const dynamic = "force-dynamic";
 
@@ -128,24 +130,17 @@ export default async function DiscoverProfilePage({ params }) {
       country: true,
       city: true,
       location: true,
-      education: true,
-      profession: true,
-      iskconAffiliation: true,
       temple: true,
       spiritualName: true,
       isInitiated: true,
-      dikshaYear: true,
-      initiatingGuru: true,
-      yearsPractice: true,
       chantingRounds: true,
-      sadhanaDetails: true,
-      devotionalInterests: true,
       bio: true,
       isVegetarian: true,
       isVegan: true,
       profilePhoto: true,
       verificationStatus: true,
       role: true,
+      preferences: true,
       profilePhotos: {
         orderBy: { order: 'asc' },
         select: {
@@ -187,6 +182,20 @@ export default async function DiscoverProfilePage({ params }) {
   const location = profile.city || profile.location || profile.country || "Location not shared";
   const verificationLabel = VERIFICATION_LABELS[profile.verificationStatus] || "Pending";
   const badges = [];
+
+  // The profile-edit form writes education/career/spiritual answers into
+  // profile.preferences (JSON), not the legacy flat columns of the same name,
+  // so this page must read from the same source Temple Review's "Full
+  // Questionnaire" reads from or it shows permanently empty/stale fields.
+  const { spiritual, education, career } = getQuestionnaireSections(profile);
+  const latestEducation = education.length > 0 ? education[education.length - 1] : null;
+  const educationSummary = latestEducation
+    ? [latestEducation.degree, latestEducation.institute].filter(Boolean).join(" — ") || "Not shared"
+    : "Not shared";
+  const latestCareer = career.length > 0 ? career[career.length - 1] : null;
+  const professionSummary = latestCareer
+    ? [latestCareer.designation, latestCareer.workingCity].filter(Boolean).join(" — ") || "Not shared"
+    : "Not shared";
 
   if (profile.isInitiated) badges.push("Initiated");
   if (profile.chantingRounds) badges.push(`${profile.chantingRounds} rounds`);
@@ -245,8 +254,8 @@ export default async function DiscoverProfilePage({ params }) {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <DetailRow label="Height" value={formatPlainValue(profile.height)} />
-                  <DetailRow label="Education" value={formatPlainValue(profile.education)} />
-                  <DetailRow label="Profession" value={formatPlainValue(profile.profession)} />
+                  <DetailRow label="Education" value={educationSummary} />
+                  <DetailRow label="Profession" value={professionSummary} />
                   <DetailRow label="Marital Status" value={formatEnumValue(profile.maritalStatus)} />
                 </div>
 
@@ -297,12 +306,12 @@ export default async function DiscoverProfilePage({ params }) {
           <div className="grid gap-6 lg:grid-cols-2">
             <InfoSection title="Spiritual Details">
               <div className="grid gap-3">
-                <DetailRow label="ISKCON Affiliation" value={formatPlainValue(profile.iskconAffiliation)} />
+                <DetailRow label="Temple Attendance" value={formatEnumValue(spiritual.templeAttendance)} />
                 <DetailRow label="Temple" value={formatPlainValue(profile.temple)} />
                 <DetailRow label="Spiritual Name" value={formatPlainValue(profile.spiritualName)} />
                 <DetailRow label="Initiation" value={profile.isInitiated ? "Initiated" : "Not initiated"} />
-                <DetailRow label="Initiating Guru" value={formatPlainValue(profile.initiatingGuru)} />
-                <DetailRow label="Years in Practice" value={profile.yearsPractice ? `${profile.yearsPractice} years` : "Not shared"} />
+                <DetailRow label="Spiritual Master" value={formatPlainValue(spiritual.spiritualMasterName)} />
+                <DetailRow label="Chanting Since" value={formatPlainValue(spiritual.chantingSince)} />
                 <DetailRow label="Chanting Rounds" value={profile.chantingRounds ? `${profile.chantingRounds} rounds` : "Not shared"} />
                 <DetailRow label="Verification" value={verificationLabel} />
               </div>
@@ -315,19 +324,16 @@ export default async function DiscoverProfilePage({ params }) {
                 <DetailRow label="Vegetarian" value={formatBoolean(profile.isVegetarian)} />
                 <DetailRow label="Vegan Preference" value={formatBoolean(profile.isVegan)} />
                 <DetailRow label="Bio Presence" value={profile.bio ? "Shared" : "Not shared"} />
-                <DetailRow label="Daily Sadhana" value={profile.sadhanaDetails ? "Shared" : "Not shared"} />
-                <DetailRow label="Devotional Interests" value={profile.devotionalInterests ? "Shared" : "Not shared"} />
+                <DetailRow label="Four Regulative Principles" value={formatEnumValue(spiritual.fourPrinciples)} />
+                <DetailRow label="Initiation Status" value={formatEnumValue(spiritual.initiationStatus)} />
                 <DetailRow label="Compatibility" value={`${compatibility.score}/100`} />
               </div>
             </InfoSection>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <ParagraphBlock title="About" value={profile.bio} />
-            <ParagraphBlock title="Daily Sadhana" value={profile.sadhanaDetails} />
-          </div>
+          <ParagraphBlock title="About" value={profile.bio} />
 
-          <ParagraphBlock title="Devotional Interests" value={profile.devotionalInterests} />
+          <FullQuestionnaireDetails profile={profile} isAdminView={isTempleAdmin} defaultOpen />
         </div>
 
         <aside className="space-y-6">
@@ -357,8 +363,8 @@ export default async function DiscoverProfilePage({ params }) {
               <DetailRow label="Verification" value={verificationLabel} />
               <DetailRow label="Initiation" value={profile.isInitiated ? "Initiated" : "Not initiated"} />
               <DetailRow label="Height" value={formatPlainValue(profile.height)} />
-              <DetailRow label="Profession" value={formatPlainValue(profile.profession)} />
-              <DetailRow label="Education" value={formatPlainValue(profile.education)} />
+              <DetailRow label="Profession" value={professionSummary} />
+              <DetailRow label="Education" value={educationSummary} />
               <DetailRow label="Marital Status" value={formatEnumValue(profile.maritalStatus)} />
             </div>
           </section>
