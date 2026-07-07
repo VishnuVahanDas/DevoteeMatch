@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { calculateCompatibility, getAge } from '@/lib/matching';
 import { toast } from 'sonner';
 import Link from 'next/link';
+import LastSeenBadge from '@/components/LastSeenBadge';
 
 export default function MatchCard({ match, currentUser, expressInterestAction }) {
   const [isExpressing, setIsExpressing] = useState(false);
@@ -52,6 +53,7 @@ export default function MatchCard({ match, currentUser, expressInterestAction })
           <div className="font-medium text-lg truncate">{match.name}</div>
           <div className="text-sm text-[#6B5B4F]">{age} • {match.city || match.location || 'Location not set'}</div>
           {match.temple && <div className="text-xs text-[#9B2335] mt-0.5">{match.temple}</div>}
+          <LastSeenBadge date={match.lastSeen} className="text-xs text-[#6B5B4F]/70 mt-0.5 block" />
         </div>
         <div className="text-right">
           <div className="match-score text-3xl font-semibold tabular-nums tracking-[-1px]">{compatibility}</div>

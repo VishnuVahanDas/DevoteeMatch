@@ -13,6 +13,12 @@ try {
 
 const TEST_PASSWORD = process.env.SEED_TEST_PASSWORD || 'test1234';
 
+// Helper to build varied lastSeen timestamps for seed data (hoursAgo lets us
+// place a couple of accounts earlier today, distinct from "just now").
+function hoursAgo(hours) {
+  return new Date(Date.now() - hours * 60 * 60 * 1000);
+}
+
 async function main() {
   console.log('🌱 Starting seed...');
 
@@ -42,6 +48,7 @@ async function main() {
       bio: 'Serving in the holy dham for the last 8 years. Looking for a devotee partner to build a Krishna-centered grihastha life.',
       profilePhoto: null,
       preferences: { ageRange: { min: 24, max: 34 }, preferredLocations: ['Vrindavan', 'Mayapur'], initiatedPreference: 'initiated' },
+      lastSeen: hoursAgo(0), // online just now
     },
     {
       email: 'sitaradha@test.dev',
@@ -57,6 +64,7 @@ async function main() {
       profilePhoto: null,
       verificationStatus: VERIFICATION_STATUSES.VERIFIED,
       preferences: { ageRange: { min: 26, max: 36 }, preferredLocations: ['Mayapur', 'Vrindavan'], initiatedPreference: 'initiated' },
+      lastSeen: hoursAgo(5), // online earlier today
     },
     {
       email: 'gauranga@test.dev',
@@ -71,6 +79,7 @@ async function main() {
       bio: 'Working professional but dedicated to 32 rounds and temple service. Hoping to find a compatible mataji.',
       profilePhoto: null,
       preferences: { ageRange: { min: 22, max: 32 }, preferredLocations: ['Mumbai', 'Delhi'], initiatedPreference: 'any' },
+      lastSeen: hoursAgo(28), // yesterday
     },
     {
       email: 'lalita@test.dev',
@@ -85,6 +94,7 @@ async function main() {
       bio: 'Young devotee passionate about kirtan and book distribution. Looking for a husband who is serious about spiritual life.',
       profilePhoto: null,
       preferences: { ageRange: { min: 25, max: 35 }, preferredLocations: ['Delhi', 'Vrindavan'], initiatedPreference: 'initiated' },
+      lastSeen: hoursAgo(50), // ~2 days ago
     },
     {
       email: 'nitai@test.dev',
@@ -99,6 +109,7 @@ async function main() {
       bio: 'IT professional serving in Bangalore temple. Wishing for a simple, Krishna conscious wife.',
       profilePhoto: null,
       preferences: { ageRange: { min: 23, max: 33 }, preferredLocations: ['Bangalore', 'Chennai'], initiatedPreference: 'any' },
+      lastSeen: hoursAgo(4 * 24), // 4 days ago
     },
     {
       email: 'tulasi@test.dev',
@@ -113,6 +124,7 @@ async function main() {
       bio: 'Living in the holy dham, focused on japa and seva. Seeking a devoted prabhu for grihastha life.',
       profilePhoto: null,
       preferences: { ageRange: { min: 27, max: 38 }, preferredLocations: ['Vrindavan'], initiatedPreference: 'initiated' },
+      lastSeen: hoursAgo(9 * 24), // 9 days ago
     },
     {
       email: 'temple-admin@test.dev',
@@ -170,6 +182,7 @@ async function main() {
         bio: userData.bio,
         profilePhoto: userData.profilePhoto,
         preferences: userData.preferences,
+        lastSeen: userData.lastSeen ?? new Date(),
       },
     });
 

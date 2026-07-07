@@ -12,7 +12,7 @@ R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_forbidde
 R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_unauthorized_0l_sp0x.js")
 R.c("server/chunks/ssr/node_modules_next_dist_client_components_builtin_global-error_0-o-goa.js")
 R.c("server/chunks/ssr/[root-of-the-server]__0q2x2u2._.js")
-R.c("server/chunks/ssr/[root-of-the-server]__0zhcayz._.js")
+R.c("server/chunks/ssr/[root-of-the-server]__13r3cog._.js")
 R.c("server/chunks/ssr/node_modules_kysely_dist_esm_1-p9gbb._.js")
 R.c("server/chunks/ssr/node_modules_@better-auth_kysely-adapter_dist_index_mjs_0s6lbnd._.js")
 R.c("server/chunks/ssr/node_modules_kysely_dist_esm_1d-gwn7._.js")

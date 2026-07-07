@@ -72,6 +72,7 @@ export default async function DiscoverMatches({ searchParams }) {
       isInitiated: true,
       chantingRounds: true,
       profilePhoto: true,
+      lastSeen: true,
       // bio, sadhanaDetails, preferences, verification etc. omitted for privacy until connected
     },
     take: 100,

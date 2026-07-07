@@ -11,6 +11,7 @@ import PermanentDeleteProfileForm from "@/components/PermanentDeleteProfileForm"
 import MarkUnverifiedProfileForm from "@/components/MarkUnverifiedProfileForm";
 import FullQuestionnaireDetails, { InfoPill } from "@/components/FullQuestionnaireDetails";
 import { getQuestionnaireSections } from "@/lib/profile-questionnaire";
+import LastSeenBadge from "@/components/LastSeenBadge";
 import { BadgeCheck, Clock3, ShieldCheck, Sparkles, ArrowLeft, Eye } from "lucide-react";
 
 const STATUS_META = {
@@ -76,6 +77,7 @@ export default async function TempleReviewPage({ searchParams }) {
       verificationStatus: true,
       createdAt: true,
       updatedAt: true,
+      lastSeen: true,
     },
   });
 
@@ -235,6 +237,7 @@ function ProfileCard({ profile }) {
               <p className="text-sm text-[#6B5B4F] mt-1">
                 {getAge(profile.dob)} years old • {locationLine} • {profile.gender}
               </p>
+              <LastSeenBadge date={profile.lastSeen} className="text-xs text-[#6B5B4F]/70 mt-1 block" />
             </div>
 
             <div className="shrink-0 flex flex-col items-stretch gap-2">

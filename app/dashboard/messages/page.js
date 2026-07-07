@@ -7,6 +7,7 @@ import MessageThread from "@/components/MessageThread";
 import { canAccessMatchmaking, getMatchmakingAccessState } from "@/lib/verification";
 import TempleAccessNotice from "@/components/TempleAccessNotice";
 import ViewProfileLink from "@/components/ViewProfileLink";
+import LastSeenBadge from "@/components/LastSeenBadge";
 
 export const dynamic = 'force-dynamic';
 
@@ -57,8 +58,8 @@ export default async function Messages({ searchParams }) {
       ],
     },
     include: {
-      sender: { select: { id: true, name: true } },
-      receiver: { select: { id: true, name: true } },
+      sender: { select: { id: true, name: true, lastSeen: true } },
+      receiver: { select: { id: true, name: true, lastSeen: true } },
       messages: {
         orderBy: { createdAt: 'desc' },
         take: 1,
@@ -78,8 +79,8 @@ export default async function Messages({ searchParams }) {
         OR: [{ senderId: userId }, { receiverId: userId }],
       },
       include: {
-        sender: { select: { id: true, name: true } },
-        receiver: { select: { id: true, name: true } },
+        sender: { select: { id: true, name: true, lastSeen: true } },
+        receiver: { select: { id: true, name: true, lastSeen: true } },
       },
     });
 
@@ -120,6 +121,7 @@ export default async function Messages({ searchParams }) {
                 >
                   <Link href={`/dashboard/messages?connectionId=${conn.id}`} className="block">
                     <div className="font-medium">{other.name}</div>
+                    <LastSeenBadge date={other.lastSeen} className="text-xs text-[#6B5B4F]/70 block" />
                     <div className="text-xs text-[#6B5B4F] truncate">
                       {lastMsg ? lastMsg.content : 'No messages yet'}
                     </div>
@@ -139,8 +141,11 @@ export default async function Messages({ searchParams }) {
         <div className="flex-1 flex flex-col">
           {selectedConnection && otherUser ? (
             <>
-              <div className="p-4 border-b border-[#E8DFD0] font-medium flex items-center justify-between">
-                <span>Conversation with {otherUser.name}</span>
+              <div className="p-4 border-b border-[#E8DFD0] flex items-center justify-between">
+                <div>
+                  <div className="font-medium">Conversation with {otherUser.name}</div>
+                  <LastSeenBadge date={otherUser.lastSeen} className="text-xs text-[#6B5B4F]/70" />
+                </div>
                 <ViewProfileLink userId={otherUser.id} />
               </div>
 
