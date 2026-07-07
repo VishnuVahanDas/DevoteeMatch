@@ -3,11 +3,12 @@ import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { approveTempleProfile, permanentlyDeleteTempleProfile } from "@/lib/actions";
+import { approveTempleProfile, unverifyTempleProfile, permanentlyDeleteTempleProfile } from "@/lib/actions";
 import { getAge } from "@/lib/matching";
 import { USER_ROLES, VERIFICATION_STATUSES } from "@/lib/verification";
 import { logAdminProfileView } from "@/lib/admin-audit";
 import PermanentDeleteProfileForm from "@/components/PermanentDeleteProfileForm";
+import MarkUnverifiedProfileForm from "@/components/MarkUnverifiedProfileForm";
 import { BadgeCheck, Clock3, ShieldCheck, Sparkles, ArrowLeft, Eye } from "lucide-react";
 
 const STATUS_META = {
@@ -25,6 +26,8 @@ export default async function TempleReviewPage({ searchParams }) {
   const approveError = getApprovalErrorMessage(params?.approveError);
   const deleted = params?.deleted === '1';
   const deleteError = getDeleteErrorMessage(params?.deleteError);
+  const unverified = params?.unverified === '1';
+  const unverifyError = getUnverifyErrorMessage(params?.unverifyError);
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {
     redirect('/login');
@@ -109,6 +112,18 @@ export default async function TempleReviewPage({ searchParams }) {
       {deleted ? (
         <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">
           Account permanently deleted.
+        </div>
+      ) : null}
+
+      {unverifyError ? (
+        <div className="mb-6 rounded-2xl border border-[#E7C8C4] bg-[#FFF7F5] px-4 py-3 text-sm text-[#8D1E31]" role="alert">
+          {unverifyError}
+        </div>
+      ) : null}
+
+      {unverified ? (
+        <div className="mb-6 rounded-2xl border border-[#C9A961]/40 bg-[#FFF7E6] px-4 py-3 text-sm text-[#9B5B17]" role="status">
+          Profile marked as unverified and moved back to the review queue.
         </div>
       ) : null}
 
@@ -236,6 +251,14 @@ function ProfileCard({ profile }) {
                     <BadgeCheck size={16} /> Approve Profile
                   </button>
                 </form>
+              ) : null}
+
+              {profile.verificationStatus === VERIFICATION_STATUSES.TEMPLE_VERIFIED ? (
+                <MarkUnverifiedProfileForm
+                  profileId={profile.id}
+                  profileName={profile.name}
+                  unverifyProfileAction={unverifyTempleProfile}
+                />
               ) : null}
 
               <Link
@@ -444,6 +467,18 @@ function getApprovalErrorMessage(code) {
     not_waiting: 'This profile is no longer waiting for temple review.',
     email_not_verified: 'This profile cannot be approved until the email address is verified.',
     rate_limited: 'Too many approval attempts. Please wait a moment and try again.',
+  };
+
+  return messages[code] || '';
+}
+
+function getUnverifyErrorMessage(code) {
+  const messages = {
+    unverify_failed: 'Could not update this profile right now. Please try again.',
+    invalid_profile: 'This profile is no longer available to update. Refresh the queue and try again.',
+    not_authorized: 'You do not have permission to change verification status.',
+    not_verified: 'This profile is not currently temple verified.',
+    rate_limited: 'Too many attempts. Please wait a moment and try again.',
   };
 
   return messages[code] || '';

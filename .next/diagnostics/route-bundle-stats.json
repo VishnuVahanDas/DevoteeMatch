@@ -126,13 +126,13 @@
   },
   {
     "route": "/dashboard/admin",
-    "firstLoadUncompressedJsBytes": 590253,
+    "firstLoadUncompressedJsBytes": 591601,
     "firstLoadChunkPaths": [
       ".next/static/chunks/2qmlkry1vgve9.js",
       ".next/static/chunks/14mrh2-p_w84d.js",
       ".next/static/chunks/3qaz019kq1bub.js",
       ".next/static/chunks/3p4x0rtkerj0j.js",
-      ".next/static/chunks/1galxhks07op8.js",
+      ".next/static/chunks/0hh-s3n74w-uy.js",
       ".next/static/chunks/2ermjfg3ds2ox.js",
       ".next/static/chunks/1cic2vlu0tna9.js",
       ".next/static/chunks/2hw3miau11gka.js",
