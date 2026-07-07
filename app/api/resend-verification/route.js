@@ -3,6 +3,11 @@ import { prisma } from "@/lib/prisma";
 
 const DEFAULT_CALLBACK_URL = "/login?verified=1";
 
+/** Safe base URL from environment — NOT derived from request.url */
+function getBaseUrl() {
+  return process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+}
+
 function getSafeCallbackURL(value) {
   if (typeof value !== "string") return DEFAULT_CALLBACK_URL;
 
@@ -54,7 +59,9 @@ export async function POST(request) {
     });
   }
 
-  const verificationEndpoint = new URL("/api/auth/send-verification-email", request.url);
+  // Use hardcoded base URL from env — NOT request.url — to prevent SSRF / host injection
+  const baseUrl = getBaseUrl();
+  const verificationEndpoint = `${baseUrl.replace(/\/+$/, "")}/api/auth/send-verification-email`;
 
   const authResponse = await fetch(verificationEndpoint, {
     method: "POST",

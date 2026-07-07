@@ -6,6 +6,7 @@ import Link from "next/link";
 import { approveTempleProfile } from "@/lib/actions";
 import { getAge } from "@/lib/matching";
 import { USER_ROLES, VERIFICATION_STATUSES } from "@/lib/verification";
+import { logAdminProfileView } from "@/lib/admin-audit";
 import { BadgeCheck, Clock3, ShieldCheck, Sparkles, ArrowLeft } from "lucide-react";
 
 export const dynamic = 'force-dynamic';
@@ -55,6 +56,11 @@ export default async function TempleReviewPage({ searchParams }) {
       createdAt: true,
       updatedAt: true,
     },
+  });
+
+  // Audit log: admin viewed the review queue
+  reviewQueue.forEach(profile => {
+    logAdminProfileView(currentUser, profile.id);
   });
 
   const pendingEmailCount = await prisma.user.count({

@@ -304,6 +304,9 @@ self.__SERVER_FILES_MANIFEST={
     "bundlePagesRouterDependencies": false,
     "configFileName": "next.config.mjs",
     "reactCompiler": true,
+    "serverActions": {
+      "bodySizeLimit": "4mb"
+    },
     "turbopack": {
       "root": "/home/vishnuvahan/devoteematch"
     },

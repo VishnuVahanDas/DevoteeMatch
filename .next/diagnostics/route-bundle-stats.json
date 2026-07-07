@@ -1,12 +1,12 @@
 [
   {
     "route": "/signup",
-    "firstLoadUncompressedJsBytes": 714657,
+    "firstLoadUncompressedJsBytes": 714969,
     "firstLoadChunkPaths": [
       ".next/static/chunks/2qmlkry1vgve9.js",
       ".next/static/chunks/14mrh2-p_w84d.js",
       ".next/static/chunks/416tm0tfx5j61.js",
-      ".next/static/chunks/3gbifa-97nkw_.js",
+      ".next/static/chunks/0453s112u5u1l.js",
       ".next/static/chunks/3p4x0rtkerj0j.js",
       ".next/static/chunks/2ermjfg3ds2ox.js",
       ".next/static/chunks/1cic2vlu0tna9.js",

@@ -14,14 +14,34 @@ import { ArrowLeft, Upload, X } from "lucide-react";
 import { signUp } from "@/lib/auth-client";
 import { buildDisplayName } from "@/lib/name";
 
-// Validation schema
+/**
+ * Calculate age from a date string (YYYY-MM-DD).
+ * Returns null if invalid.
+ */
+function calculateAge(dobString) {
+  if (!dobString) return null;
+  const birthDate = new Date(dobString);
+  if (isNaN(birthDate.getTime())) return null;
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+    age--;
+  }
+  return age;
+}
+
+// Validation schema with age check (must be 18 or older)
 const signupSchema = z.object({
   firstName: z.string().min(2, "Please enter your first name"),
   surname: z.string().min(2, "Please enter your surname"),
   email: z.string().email("Please enter a valid email"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   gender: z.enum(["male", "female"], { required_error: "Please select your gender" }),
-  dob: z.string().min(1, "Date of birth is required"),
+  dob: z.string().min(1, "Date of birth is required").refine((val) => {
+    const age = calculateAge(val);
+    return age !== null && age >= 18;
+  }, "You must be at least 18 years old to create a profile"),
   location: z.string().min(2, "Please enter your city / area"),
   temple: z.string().optional(),
   ageRangeMin: z.string().default("22"),

@@ -20,7 +20,7 @@ R.c("server/chunks/ssr/_02u5-fi._.js")
 R.c("server/chunks/ssr/node_modules_@better-auth_core_dist_0ig_8-k._.js")
 R.c("server/chunks/ssr/node_modules_1gc9bzp._.js")
 R.c("server/chunks/ssr/_next-internal_server_app_dashboard_profile_page_actions_0_inmmo.js")
-R.c("server/chunks/ssr/_0euxk-q._.js")
+R.c("server/chunks/ssr/_0tknkhv._.js")
 R.c("server/chunks/ssr/node_modules_next_dist_0airgni._.js")
 R.m(60454)
 module.exports=R.m(60454).exports

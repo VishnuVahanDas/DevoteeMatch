@@ -196,9 +196,14 @@ function CheckboxField({ label, name, defaultChecked = false, helpText = '' }) {
   );
 }
 
-export default async function MyProfile() {
+export default async function MyProfile({ searchParams }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return <div>Please log in.</div>;
+
+  const params = await searchParams;
+  const savedSuccess = params?.saved === '1';
+  const errorMsg = params?.error === 'rate_limited' ? 'Too many updates. Please wait a moment.' :
+                   params?.error === 'save_failed' ? 'Unable to save profile. Please try again.' : null;
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
@@ -282,6 +287,18 @@ export default async function MyProfile() {
           {isPublic ? 'Public in Discover' : 'Hidden until temple review'}
         </div>
       </div>
+
+      {savedSuccess ? (
+        <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">
+          Profile updated successfully.
+        </div>
+      ) : null}
+
+      {errorMsg ? (
+        <div className="mb-6 rounded-2xl border border-[#E7C8C4] bg-[#FFF7F5] px-4 py-3 text-sm text-[#8D1E31]" role="alert">
+          {errorMsg}
+        </div>
+      ) : null}
 
       <form action={updateProfile} className="space-y-8">
         <SectionCard title="Basic Details" description="The essentials that appear on your profile and help others know you better.">
@@ -459,9 +476,9 @@ export default async function MyProfile() {
           )}
 
           <div>
-            <label className="block text-sm font-medium mb-1.5">New Photo (base64 or upload will be converted in future)</label>
-            <input name="profilePhoto" defaultValue={user.profilePhoto || ''} className="sacred-input w-full rounded-xl px-4 py-3 text-sm" placeholder="Paste base64 data URL or leave blank" />
-            <p className="text-xs text-[#6B5B4F] mt-1">For demo, paste a data URL or keep existing.</p>
+            <label className="block text-sm font-medium mb-1.5">Upload New Photo</label>
+            <input name="profilePhoto" type="file" accept="image/jpeg,image/png,image/gif,image/webp" className="sacred-input w-full rounded-xl px-4 py-3 text-sm" />
+            <p className="text-xs text-[#6B5B4F] mt-1">JPEG, PNG, GIF, or WebP. Max 3 MB. Leave blank to keep existing photo.</p>
           </div>
         </SectionCard>
 
