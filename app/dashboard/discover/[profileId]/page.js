@@ -16,6 +16,7 @@ import TempleAccessNotice from "@/components/TempleAccessNotice";
 import DiscoverProfileActions from "@/components/DiscoverProfileActions";
 import FullQuestionnaireDetails from "@/components/FullQuestionnaireDetails";
 import { getQuestionnaireSections } from "@/lib/profile-questionnaire";
+import { isBlockedBetween, reportUser, blockUser } from "@/lib/report-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -155,6 +156,8 @@ export default async function DiscoverProfilePage({ params }) {
 
   if (!profile) notFound();
 
+  if (!isTempleAdmin && await isBlockedBetween(currentUser.id, profile.id)) notFound();
+
   const existingConnection = await prisma.connection.findFirst({
     where: {
       OR: [
@@ -217,7 +220,10 @@ export default async function DiscoverProfilePage({ params }) {
         </div>
         <DiscoverProfileActions
           profileId={profile.id}
+          profileName={profile.name}
           expressInterestAction={expressInterest}
+          reportUserAction={reportUser}
+          blockUserAction={blockUser}
           interestState={interestState}
           isTempleAdmin={isTempleAdmin}
         />

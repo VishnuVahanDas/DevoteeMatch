@@ -9,6 +9,7 @@ import { USER_ROLES, VERIFICATION_STATUSES } from "@/lib/verification";
 import { logAdminProfileView } from "@/lib/admin-audit";
 import PermanentDeleteProfileForm from "@/components/PermanentDeleteProfileForm";
 import MarkUnverifiedProfileForm from "@/components/MarkUnverifiedProfileForm";
+import DownloadProfilePdfButton from "@/components/DownloadProfilePdfButton";
 import FullQuestionnaireDetails, { InfoPill } from "@/components/FullQuestionnaireDetails";
 import { getQuestionnaireSections } from "@/lib/profile-questionnaire";
 import LastSeenBadge from "@/components/LastSeenBadge";
@@ -264,6 +265,8 @@ function ProfileCard({ profile }) {
               >
                 <Eye size={16} /> View Profile
               </Link>
+
+              <DownloadProfilePdfButton profileId={profile.id} profileName={profile.name} />
 
               <PermanentDeleteProfileForm
                 profileId={profile.id}

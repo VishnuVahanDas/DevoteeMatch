@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { DevotionalLogo } from "@/components/DevotionalLogo";
-import { LayoutDashboard, User, Search, Heart, MessageCircle, ShieldCheck, Settings } from "lucide-react";
+import { LayoutDashboard, User, Search, Heart, MessageCircle, ShieldCheck, Settings, Flag } from "lucide-react";
 import SignOutButton from "@/components/SignOutButton";
 import { USER_ROLES, canAccessMatchmaking, getMatchmakingAccessState } from "@/lib/verification";
 
@@ -54,6 +54,7 @@ export default async function DashboardLayout({ children }) {
 
   if (isTempleAdmin) {
     navItems.push({ href: "/dashboard/admin", label: "Temple Review", icon: ShieldCheck });
+    navItems.push({ href: "/dashboard/admin/reports", label: "Reports", icon: Flag });
   }
 
   const statusBadge = isTempleAdmin

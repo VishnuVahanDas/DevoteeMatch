@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
 import Link from "next/link";
 import AccountManagementSection from "@/components/AccountManagementSection";
+import BlockedUsersSection from "@/components/BlockedUsersSection";
+import { getBlockedUsers, unblockUser } from "@/lib/report-actions";
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +39,9 @@ export default async function AccountManagementPage({ searchParams }) {
   const emailChangeError = getSearchParamValue(resolvedSearchParams, 'emailChangeError') || '';
   const emailChanged = getSearchParamValue(resolvedSearchParams, 'emailChanged') === '1';
 
+  const blockedUsersResult = await getBlockedUsers();
+  const blockedUsers = blockedUsersResult.success ? blockedUsersResult.data : [];
+
   return (
     <div>
       <div className="flex justify-between mb-6 gap-4">
@@ -60,6 +65,11 @@ export default async function AccountManagementPage({ searchParams }) {
         emailChangeRequested={emailChangeRequested}
         emailChangeError={emailChangeError}
         emailChanged={emailChanged}
+      />
+
+      <BlockedUsersSection
+        initialBlockedUsers={blockedUsers}
+        unblockUserAction={unblockUser}
       />
     </div>
   );

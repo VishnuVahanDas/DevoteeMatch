@@ -113,8 +113,8 @@ Users can create a comprehensive matrimonial profile containing:
 ### Media
 
 * Profile Photos
-* Additional Photos
-* Verification Documents (private)
+* Additional Photos (photo gallery via `ProfilePhoto`, stored as base64 in Postgres — not yet on S3/R2/CDN)
+* Verification Documents (private) — **not yet implemented**; there is no document-upload model or flow, only photos
 
 ---
 
@@ -143,93 +143,51 @@ Example statuses:
 
 ## Matchmaking Engine
 
-The platform should include a compatibility algorithm.
+**Implemented today** (`lib/matching.js`, `calculateMatchScore`): a transparent 0–100 score, opposite-gender only, made of four weighted buckets:
 
-Factors may include:
+* Spiritual alignment (0–40): japa/chanting rounds, initiation status, shared temple
+* Lifestyle/diet (0–20): vegetarian/vegan alignment
+* Location proximity (0–25): geography/city match
+* Demographics (0–15): age compatibility + bio affinity
 
-### Spiritual Compatibility
-
-* Temple association
-* Guru lineage
-* Initiation status
-* Chanting commitment
-* Years of practice
-* Service involvement
-
-### Personal Compatibility
-
-* Age range
-* Location
-* Education
-* Profession
-* Marriage expectations
-
-### Lifestyle Compatibility
-
-* Dietary preferences
-* Family values
-* Relocation preferences
-* Future goals
-
-The algorithm should generate a compatibility score used for recommendations.
+**Not yet factored into scoring** (present as profile fields but not used by the algorithm): guru lineage, years of practice, service involvement, education, profession, marriage expectations, family values, relocation preferences, future goals. These would need to be added to `lib/matching.js` if they're meant to influence the score.
 
 ---
 
 ## Search & Discovery
 
-Users should be able to search profiles using filters such as:
+**Implemented today** (`app/dashboard/discover/page.js`): opposite-gender candidates who are Temple Verified are shown automatically; users can further filter by:
 
-* Gender
-* Age
-* Country
-* City
-* Temple
-* Guru
-* Initiation status
-* Education
-* Profession
-* Devotional commitment
-* Verification status
+* Age (min/max)
+* Location (free-text match against city, location, or temple)
+* Initiation status (initiated / open / all)
+* Minimum compatibility score
+
+**Not yet implemented** — planned filters not present in the code: dedicated Country/City fields, Guru, Education, Profession, devotional-commitment level, and verification-status filters (only Temple Verified profiles are ever shown, so there's no filter toggle for it).
 
 ---
 
 ## Interest System
 
-Users can:
+**Implemented today**: users can express interest (creates a `Connection` in `PENDING` status); the receiver can accept (→ `ACCEPTED`, a mutual match) or decline (→ `DECLINED`). Accepted connections unlock messaging.
 
-* Like profiles
-* Express interest
-* Save profiles
-* View mutual matches
-
-Matching occurs when both users express interest.
+**Not yet implemented**: a separate "save/bookmark profile without expressing interest" feature — there is no saved-profiles list distinct from the connection/interest system.
 
 ---
 
 ## Messaging System
 
-### Free Users
+**Implemented today**: there is no free/premium split. Direct messaging (`Message` model, real-time over Socket.io) is unlocked purely by matchmaking access — i.e. `emailVerified` **and** `verificationStatus === "temple_verified"` (see `lib/verification.js`) — and requires an `ACCEPTED` connection between the two users. Rate limiting applies (20 messages / 30s).
 
-* Can browse profiles
-* Can send limited interests
-* Cannot directly message other users
-
-### Premium Users
-
-* Direct messaging
-* Unlimited interests
-* View profile engagement analytics
-* Priority visibility
-* Advanced search filters
-* Enhanced matchmaking recommendations
+**Not yet implemented / roadmap**: a paid tier gating messaging, interest quotas, profile-engagement analytics, priority visibility, or "advanced search filters as a paid perk."
 
 ---
 
-## Subscription System
+## Subscription System — NOT YET IMPLEMENTED
 
-Paid subscription plans will unlock premium features.
+There is no billing/subscription system in the codebase today: no payment provider dependency (Stripe/Razorpay), no `Subscription`/`Payment` Prisma model, and no plan/tier field on `User`. Everything below is aspirational product design, not a description of current behavior.
 
-Potential subscription tiers:
+Potential subscription tiers (future):
 
 ### Basic Premium
 
@@ -247,7 +205,7 @@ Potential subscription tiers:
 * Additional verification privileges
 * Enhanced visibility
 
-Subscription management should support:
+Subscription management should support (future):
 
 * Purchase
 * Renewal
@@ -259,15 +217,15 @@ Subscription management should support:
 
 ## Admin Panel
 
-Administrators should be able to:
+**Implemented today** (`app/dashboard/admin/`, `lib/actions.js`, `lib/admin-audit.js`), gated to `role === "temple_admin"`:
 
-* Manage users
-* Verify devotees
-* Moderate content
-* Review reports
-* Manage subscriptions
-* View platform analytics
-* Manage featured profiles
+* Review pending/verified profiles and approve them to `temple_verified`
+* Mark a profile back to unverified
+* Permanently delete a profile
+* Download a profile as PDF
+* All admin actions are audit-logged
+
+**Not yet implemented**: content moderation, a user-report review queue, subscription management, a platform analytics dashboard, and "featured profiles."
 
 ---
 
@@ -277,14 +235,14 @@ The platform must prioritize privacy and security.
 
 Requirements:
 
-* Secure authentication
-* Encrypted sensitive data
-* Role-based access control
-* Audit logging
-* Rate limiting
-* Spam prevention
-* Report and block functionality
-* GDPR-friendly data practices where applicable
+* Secure authentication ✅ (Better Auth)
+* Encrypted sensitive data — passwords are hashed by Better Auth; no additional field-level encryption exists elsewhere (e.g. profile photos are stored as plain base64)
+* Role-based access control ✅ (`user` / `temple_admin`)
+* Audit logging ✅ (`lib/admin-audit.js`, admin actions only)
+* Rate limiting ✅ (`checkRateLimit` in `lib/actions.js`, per-action in-memory limits)
+* Spam prevention — covered only by the above rate limits; no dedicated spam-detection system
+* Report and block functionality — **not yet implemented**; there is no user-report or user-block model/flow anywhere in the app
+* GDPR-friendly data practices where applicable — users can delete their own account (`deleteAccount`); no formal data-export flow
 
 ---
 
@@ -336,7 +294,9 @@ Potential providers:
 
 ## Storage
 
-Potential providers:
+Current implementation: photos are stored as base64-encoded text directly in Postgres (`lib/photo-actions.js`, explicitly marked as a demo approach) — no object storage is wired up yet.
+
+Potential providers (future, once moved off base64-in-DB):
 
 * AWS S3
 * Cloudflare R2
@@ -407,19 +367,20 @@ Local development is managed using Docker Compose.
 Location:
 
 ```text
-/root/deploy/docker-compose.yml
+docker-compose.yml   # at the repo root
 ```
 
-Expected services:
+Services:
 
-* postgres
+* `postgres` — Postgres 17, exposed on `127.0.0.1:5433`
+* `mailpit` — local SMTP catcher for dev email testing (SMTP on `1025`, web UI on `8025`)
 
 Development commands:
 
 ```bash
-docker compose -f /root/deploy/docker-compose.yml up -d
-docker compose -f /root/deploy/docker-compose.yml down
-docker compose -f /root/deploy/docker-compose.yml logs -f
+docker compose up -d
+docker compose down
+docker compose logs -f
 ```
 
 ---

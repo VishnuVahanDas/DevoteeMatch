@@ -16,6 +16,10 @@ const nextConfig = {
   serverActions: {
     bodySizeLimit: '4mb',
   },
+  // pdfkit reads its .afm font-metric files from disk via a path relative to
+  // its own __dirname at runtime; bundling it rewrites that path and breaks
+  // the lookup (ENOENT on Helvetica.afm), so keep it as a native require().
+  serverExternalPackages: ['pdfkit'],
   async headers() {
     return [
       {

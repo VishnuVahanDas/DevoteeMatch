@@ -307,6 +307,9 @@ self.__SERVER_FILES_MANIFEST={
     "serverActions": {
       "bodySizeLimit": "4mb"
     },
+    "serverExternalPackages": [
+      "pdfkit"
+    ],
     "turbopack": {
       "root": "/home/vishnuvahan/devoteematch"
     },

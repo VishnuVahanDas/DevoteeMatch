@@ -14,6 +14,21 @@ enum ConnectionStatus {
   DECLINED
 }
 
+enum ReportReason {
+  FAKE_PROFILE
+  INAPPROPRIATE_CONTENT
+  HARASSMENT
+  SPAM
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  ACTION_TAKEN
+  DISMISSED
+}
+
 model User {
   id            String    @id @default(cuid())
   // Better Auth fields
@@ -79,9 +94,47 @@ model User {
   receivedConnections Connection[] @relation("ReceivedConnections")
   sentMessages        Message[]    @relation("SentMessages")
 
+  // Reports & blocks (self-relations)
+  reportsFiled    Report[] @relation("ReportsFiled")
+  reportsReceived Report[] @relation("ReportsReceived")
+  reportsReviewed Report[] @relation("ReportsReviewed")
+  blocksMade      Block[]  @relation("BlocksMade")
+  blocksReceived  Block[]  @relation("BlocksReceived")
+
   // Better Auth relations
   sessions            Session[]
   accounts            Account[]
+}
+
+model Report {
+  id               String       @id @default(cuid())
+  reporterId       String
+  reporter         User         @relation("ReportsFiled", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedUserId   String
+  reportedUser     User         @relation("ReportsReceived", fields: [reportedUserId], references: [id], onDelete: Cascade)
+  reason           ReportReason
+  description      String?      @db.Text
+  status           ReportStatus @default(PENDING)
+  createdAt        DateTime     @default(now())
+  reviewedAt       DateTime?
+  reviewedById     String?
+  reviewedBy       User?        @relation("ReportsReviewed", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([reportedUserId, status])
+  @@index([reporterId])
+  @@index([status])
+}
+
+model Block {
+  id            String   @id @default(cuid())
+  blockerId     String
+  blocker       User     @relation("BlocksMade", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedUserId String
+  blockedUser   User     @relation("BlocksReceived", fields: [blockedUserId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+
+  @@unique([blockerId, blockedUserId])
+  @@index([blockedUserId])
 }
 
 model ProfilePhoto {

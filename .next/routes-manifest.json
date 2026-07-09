@@ -58,6 +58,14 @@
   },
   "dynamicRoutes": [
     {
+      "page": "/api/admin/profile-pdf/[id]",
+      "regex": "^/api/admin/profile\\-pdf/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/admin/profile\\-pdf/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/api/auth/[...all]",
       "regex": "^/api/auth/(.+?)(?:/)?$",
       "routeKeys": {
@@ -128,6 +136,12 @@
       "regex": "^/dashboard/admin(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/dashboard/admin(?:/)?$"
+    },
+    {
+      "page": "/dashboard/admin/reports",
+      "regex": "^/dashboard/admin/reports(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/admin/reports(?:/)?$"
     },
     {
       "page": "/dashboard/discover",

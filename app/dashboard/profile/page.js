@@ -8,6 +8,7 @@ import Link from "next/link";
 import { VERIFICATION_STATUSES, USER_ROLES } from "@/lib/verification";
 import RepeatableTable from "@/components/RepeatableTable";
 import PhotoGallery from "@/components/PhotoGallery";
+import InitiationFields from "@/components/InitiationFields";
 
 export const dynamic = 'force-dynamic';
 
@@ -180,24 +181,6 @@ function TextAreaField({
   );
 }
 
-function CheckboxField({ label, name, defaultChecked = false, helpText = '' }) {
-  return (
-    <div className="flex items-start gap-3 rounded-2xl border border-[#E8DFD0] bg-white px-4 py-3">
-      <input
-        type="checkbox"
-        name={name}
-        id={name}
-        defaultChecked={defaultChecked}
-        className="mt-1 w-4 h-4 accent-[#9B2335]"
-      />
-      <div>
-        <label htmlFor={name} className="text-sm font-medium">{label}</label>
-        {helpText ? <p className="text-xs text-[#6B5B4F] mt-1">{helpText}</p> : null}
-      </div>
-    </div>
-  );
-}
-
 export default async function MyProfile({ searchParams }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return <div>Please log in.</div>;
@@ -329,6 +312,13 @@ export default async function MyProfile({ searchParams }) {
           </div>
         </SectionCard>
 
+        <SectionCard title="Personal & Professional Background" description="Your education and current profession.">
+          <div className="grid md:grid-cols-2 gap-6">
+            <Field label="Education" name="education" defaultValue={user.education || ''} placeholder="B.Tech in Computer Science" />
+            <Field label="Profession" name="profession" defaultValue={user.profession || ''} placeholder="Software Engineer" />
+          </div>
+        </SectionCard>
+
         <SectionCard title="Contact Person Details" description="This can be shown to everyone or kept hidden from normal users and visible only to temple admins.">
           <div className="grid md:grid-cols-2 gap-6">
             <Field label="Contact Person Name" name="contactPersonName" defaultValue={contactQuestionnaire.name || ''} />
@@ -446,12 +436,20 @@ export default async function MyProfile({ searchParams }) {
             <SelectField label="Attending Temple" name="templeAttendance" defaultValue={spiritualQuestionnaire.templeAttendance || ''} options={TEMPLE_ATTENDANCE_OPTIONS} />
             <Field label="Spiritual Master Name" name="spiritualMasterName" defaultValue={spiritualQuestionnaire.spiritualMasterName || ''} />
             <SelectField label="Initiation Status" name="initiationStatus" defaultValue={spiritualQuestionnaire.initiationStatus || ''} options={INITIATION_OPTIONS} />
+            <Field label="Years in Devotional Practice" name="yearsPractice" type="number" defaultValue={user.yearsPractice ?? ''} min={0} max={100} step={1} />
             <div className="md:col-span-2">
-              <CheckboxField
-                label="I am initiated"
-                name="isInitiated"
+              <TextAreaField
+                label="Sadhana Details"
+                name="sadhanaDetails"
+                defaultValue={user.sadhanaDetails || ''}
+                rows={3}
+                placeholder="Describe your daily japa, reading, and service routine..."
+              />
+            </div>
+            <div className="md:col-span-2">
+              <InitiationFields
                 defaultChecked={Boolean(user.isInitiated)}
-                helpText="This helps devotees understand your spiritual background at a glance."
+                defaultDikshaYear={user.dikshaYear ?? ''}
               />
             </div>
           </div>

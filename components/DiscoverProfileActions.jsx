@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import ProfileReportBlockMenu from './ProfileReportBlockMenu';
 
 const STATUS_LABELS = {
   sent: 'Interest Sent',
@@ -12,7 +13,10 @@ const STATUS_LABELS = {
 
 export default function DiscoverProfileActions({
   profileId,
+  profileName,
   expressInterestAction,
+  reportUserAction,
+  blockUserAction,
   interestState = 'available',
   isTempleAdmin = false,
 }) {
@@ -74,6 +78,15 @@ export default function DiscoverProfileActions({
       >
         Back to Discover
       </Link>
+
+      {reportUserAction && blockUserAction ? (
+        <ProfileReportBlockMenu
+          profileId={profileId}
+          profileName={profileName}
+          reportUserAction={reportUserAction}
+          blockUserAction={blockUserAction}
+        />
+      ) : null}
     </div>
   );
 }

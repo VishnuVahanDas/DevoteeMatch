@@ -2,6 +2,7 @@ import { Server } from "socket.io";
 import { setIO } from "@/lib/socket";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isBlockedBetween } from "@/lib/report-actions";
 
 let io;
 
@@ -71,6 +72,15 @@ export async function GET(req) {
             });
 
             if (!connection) {
+              socket.emit("auth-error", "Not authorized for this conversation");
+              return;
+            }
+
+            const otherUserId = connection.senderId === freshSession.user.id
+              ? connection.receiverId
+              : connection.senderId;
+
+            if (await isBlockedBetween(freshSession.user.id, otherUserId)) {
               socket.emit("auth-error", "Not authorized for this conversation");
               return;
             }

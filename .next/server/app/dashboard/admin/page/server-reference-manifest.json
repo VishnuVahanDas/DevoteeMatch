@@ -3,7 +3,7 @@
     "403d5ca634b5a32821b44d541c50667a2da1c40ac9": {
       "workers": {
         "app/dashboard/admin/page": {
-          "moduleId": 68341,
+          "moduleId": 65373,
           "async": true,
           "exportedName": "deleteAccount",
           "filename": "lib/actions.js"
@@ -15,7 +15,7 @@
     "40456e53d3d2d72063c9805d029406766742147f3b": {
       "workers": {
         "app/dashboard/admin/page": {
-          "moduleId": 68341,
+          "moduleId": 65373,
           "async": true,
           "exportedName": "updateMobileNumber",
           "filename": "lib/actions.js"
@@ -27,7 +27,7 @@
     "4046bf785c57c39ee7fd1814e1fc5ce1e6ed591a6a": {
       "workers": {
         "app/dashboard/admin/page": {
-          "moduleId": 68341,
+          "moduleId": 65373,
           "async": true,
           "exportedName": "getConnectionStatus",
           "filename": "lib/actions.js"
@@ -39,7 +39,7 @@
     "405a9c3b0fb5f53b0a8e737cf300db901551a02ebc": {
       "workers": {
         "app/dashboard/admin/page": {
-          "moduleId": 68341,
+          "moduleId": 65373,
           "async": true,
           "exportedName": "approveTempleProfile",
           "filename": "lib/actions.js"
@@ -51,7 +51,7 @@
     "405fa156c7bdcf98710d3ee61985fb9ac523463204": {
       "workers": {
         "app/dashboard/admin/page": {
-          "moduleId": 68341,
+          "moduleId": 65373,
           "async": true,
           "exportedName": "changePassword",
           "filename": "lib/actions.js"
@@ -63,7 +63,7 @@
     "40943a24b71103f1689f51c9534e13f798eefb6d21": {
       "workers": {
         "app/dashboard/admin/page": {
-          "moduleId": 68341,
+          "moduleId": 65373,
           "async": true,
           "exportedName": "updateProfile",
           "filename": "lib/actions.js"
@@ -75,7 +75,7 @@
     "4099d3b55581eeb639bc84f745fe6ee946d26eb7c2": {
       "workers": {
         "app/dashboard/admin/page": {
-          "moduleId": 68341,
+          "moduleId": 65373,
           "async": true,
           "exportedName": "requestEmailChange",
           "filename": "lib/actions.js"
@@ -87,7 +87,7 @@
     "409fd94fcb479243a0454ad0c622ff14cdd9bab5dd": {
       "workers": {
         "app/dashboard/admin/page": {
-          "moduleId": 68341,
+          "moduleId": 65373,
           "async": true,
           "exportedName": "acceptConnection",
           "filename": "lib/actions.js"
@@ -99,7 +99,7 @@
     "40b625903fe7d2d6bfa1ef254ca30d9f867090596d": {
       "workers": {
         "app/dashboard/admin/page": {
-          "moduleId": 68341,
+          "moduleId": 65373,
           "async": true,
           "exportedName": "permanentlyDeleteTempleProfile",
           "filename": "lib/actions.js"
@@ -111,7 +111,7 @@
     "40ba36667d26417d68bcc8fe5547418ff73ef509a9": {
       "workers": {
         "app/dashboard/admin/page": {
-          "moduleId": 68341,
+          "moduleId": 65373,
           "async": true,
           "exportedName": "declineConnection",
           "filename": "lib/actions.js"
@@ -123,7 +123,7 @@
     "40db508f9c5def4f30f0bcde4dae0848cc8b604fcc": {
       "workers": {
         "app/dashboard/admin/page": {
-          "moduleId": 68341,
+          "moduleId": 65373,
           "async": true,
           "exportedName": "unverifyTempleProfile",
           "filename": "lib/actions.js"
@@ -135,7 +135,7 @@
     "40decc574e5e02c508d496f133be59b50579e17e3d": {
       "workers": {
         "app/dashboard/admin/page": {
-          "moduleId": 68341,
+          "moduleId": 65373,
           "async": true,
           "exportedName": "expressInterest",
           "filename": "lib/actions.js"
@@ -147,7 +147,7 @@
     "6057fa3600f055d27e085e3fdeec5caef496d7b6e0": {
       "workers": {
         "app/dashboard/admin/page": {
-          "moduleId": 68341,
+          "moduleId": 65373,
           "async": true,
           "exportedName": "sendMessage",
           "filename": "lib/actions.js"
@@ -155,6 +155,90 @@
       },
       "exportedName": "sendMessage",
       "filename": "lib/actions.js"
+    },
+    "00f06ffbdc748c4879977e481292b5221108adb100": {
+      "workers": {
+        "app/dashboard/admin/page": {
+          "moduleId": 65373,
+          "async": true,
+          "exportedName": "getBlockedUsers",
+          "filename": "lib/report-actions.js"
+        }
+      },
+      "exportedName": "getBlockedUsers",
+      "filename": "lib/report-actions.js"
+    },
+    "4034116ffde5dc7622e3c3aeb33debe13223be57ba": {
+      "workers": {
+        "app/dashboard/admin/page": {
+          "moduleId": 65373,
+          "async": true,
+          "exportedName": "blockUser",
+          "filename": "lib/report-actions.js"
+        }
+      },
+      "exportedName": "blockUser",
+      "filename": "lib/report-actions.js"
+    },
+    "407a35810b50e21ccd22dff5b0a5b12565ba55cab4": {
+      "workers": {
+        "app/dashboard/admin/page": {
+          "moduleId": 65373,
+          "async": true,
+          "exportedName": "unblockUser",
+          "filename": "lib/report-actions.js"
+        }
+      },
+      "exportedName": "unblockUser",
+      "filename": "lib/report-actions.js"
+    },
+    "40b8b90c730e47a6f2ff1aff39870dded00fd75344": {
+      "workers": {
+        "app/dashboard/admin/page": {
+          "moduleId": 65373,
+          "async": true,
+          "exportedName": "getBlockedUserIdSet",
+          "filename": "lib/report-actions.js"
+        }
+      },
+      "exportedName": "getBlockedUserIdSet",
+      "filename": "lib/report-actions.js"
+    },
+    "40c6ee6c0ca15a25bf9a82bed6ef619627f7f6ce54": {
+      "workers": {
+        "app/dashboard/admin/page": {
+          "moduleId": 65373,
+          "async": true,
+          "exportedName": "resolveReport",
+          "filename": "lib/report-actions.js"
+        }
+      },
+      "exportedName": "resolveReport",
+      "filename": "lib/report-actions.js"
+    },
+    "60c9b74ad3c370cfe8ecf278871ef28e6c0760a8fb": {
+      "workers": {
+        "app/dashboard/admin/page": {
+          "moduleId": 65373,
+          "async": true,
+          "exportedName": "isBlockedBetween",
+          "filename": "lib/report-actions.js"
+        }
+      },
+      "exportedName": "isBlockedBetween",
+      "filename": "lib/report-actions.js"
+    },
+    "70a1fa8269f232a14a6b8ea1ec1120625b2cfe4c71": {
+      "workers": {
+        "app/dashboard/admin/page": {
+          "moduleId": 65373,
+          "async": true,
+          "exportedName": "reportUser",
+          "filename": "lib/report-actions.js"
+        }
+      },
+      "exportedName": "reportUser",
+      "filename": "lib/report-actions.js"
     }
   },
   "edge": {}
