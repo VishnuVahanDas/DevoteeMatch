@@ -15,6 +15,7 @@
   "/dashboard/page": "/dashboard",
   "/dashboard/profile/page": "/dashboard/profile",
   "/dashboard/requests/page": "/dashboard/requests",
+  "/dashboard/saved/page": "/dashboard/saved",
   "/favicon.ico/route": "/favicon.ico",
   "/forgot-password/page": "/forgot-password",
   "/login/page": "/login",

@@ -17,6 +17,7 @@ import DiscoverProfileActions from "@/components/DiscoverProfileActions";
 import FullQuestionnaireDetails from "@/components/FullQuestionnaireDetails";
 import { getQuestionnaireSections } from "@/lib/profile-questionnaire";
 import { isBlockedBetween, reportUser, blockUser } from "@/lib/report-actions";
+import { isProfileSaved, saveProfile, unsaveProfile } from "@/lib/saved-profile-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -180,6 +181,9 @@ export default async function DiscoverProfilePage({ params }) {
         : "received")
     : "available";
 
+  const savedResult = isTempleAdmin ? null : await isProfileSaved(profile.id);
+  const isSaved = Boolean(savedResult?.success && savedResult.saved);
+
   const age = getAge(profile.dob);
   const compatibility = getCompatibilityBreakdown(currentUser, profile);
   const location = profile.city || profile.location || profile.country || "Location not shared";
@@ -224,6 +228,9 @@ export default async function DiscoverProfilePage({ params }) {
           expressInterestAction={expressInterest}
           reportUserAction={reportUser}
           blockUserAction={blockUser}
+          saveProfileAction={saveProfile}
+          unsaveProfileAction={unsaveProfile}
+          isSaved={isSaved}
           interestState={interestState}
           isTempleAdmin={isTempleAdmin}
         />

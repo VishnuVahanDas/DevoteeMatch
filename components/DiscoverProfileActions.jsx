@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import ProfileReportBlockMenu from './ProfileReportBlockMenu';
+import SaveProfileButton from './SaveProfileButton';
 
 const STATUS_LABELS = {
   sent: 'Interest Sent',
@@ -17,6 +18,9 @@ export default function DiscoverProfileActions({
   expressInterestAction,
   reportUserAction,
   blockUserAction,
+  saveProfileAction,
+  unsaveProfileAction,
+  isSaved = false,
   interestState = 'available',
   isTempleAdmin = false,
 }) {
@@ -78,6 +82,16 @@ export default function DiscoverProfileActions({
       >
         Back to Discover
       </Link>
+
+      {saveProfileAction && unsaveProfileAction ? (
+        <SaveProfileButton
+          profileId={profileId}
+          initialSaved={isSaved}
+          saveProfileAction={saveProfileAction}
+          unsaveProfileAction={unsaveProfileAction}
+          variant="full"
+        />
+      ) : null}
 
       {reportUserAction && blockUserAction ? (
         <ProfileReportBlockMenu

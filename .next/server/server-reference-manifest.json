@@ -15,13 +15,13 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "deleteAccount",
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "deleteAccount",
           "filename": "lib/actions.js"
@@ -34,6 +34,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "deleteAccount",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "deleteAccount",
           "filename": "lib/actions.js"
@@ -57,13 +63,13 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "updateMobileNumber",
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "updateMobileNumber",
           "filename": "lib/actions.js"
@@ -76,6 +82,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "updateMobileNumber",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "updateMobileNumber",
           "filename": "lib/actions.js"
@@ -99,13 +111,13 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "getConnectionStatus",
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "getConnectionStatus",
           "filename": "lib/actions.js"
@@ -118,6 +130,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "getConnectionStatus",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "getConnectionStatus",
           "filename": "lib/actions.js"
@@ -141,13 +159,13 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "approveTempleProfile",
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "approveTempleProfile",
           "filename": "lib/actions.js"
@@ -160,6 +178,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "approveTempleProfile",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "approveTempleProfile",
           "filename": "lib/actions.js"
@@ -183,13 +207,13 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "changePassword",
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "changePassword",
           "filename": "lib/actions.js"
@@ -202,6 +226,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "changePassword",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "changePassword",
           "filename": "lib/actions.js"
@@ -225,13 +255,13 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "updateProfile",
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "updateProfile",
           "filename": "lib/actions.js"
@@ -244,6 +274,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "updateProfile",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "updateProfile",
           "filename": "lib/actions.js"
@@ -267,13 +303,13 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "requestEmailChange",
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "requestEmailChange",
           "filename": "lib/actions.js"
@@ -286,6 +322,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "requestEmailChange",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "requestEmailChange",
           "filename": "lib/actions.js"
@@ -309,13 +351,13 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "acceptConnection",
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "acceptConnection",
           "filename": "lib/actions.js"
@@ -328,6 +370,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "acceptConnection",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "acceptConnection",
           "filename": "lib/actions.js"
@@ -351,13 +399,13 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "permanentlyDeleteTempleProfile",
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "permanentlyDeleteTempleProfile",
           "filename": "lib/actions.js"
@@ -370,6 +418,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "permanentlyDeleteTempleProfile",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "permanentlyDeleteTempleProfile",
           "filename": "lib/actions.js"
@@ -393,13 +447,13 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "declineConnection",
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "declineConnection",
           "filename": "lib/actions.js"
@@ -412,6 +466,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "declineConnection",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "declineConnection",
           "filename": "lib/actions.js"
@@ -435,13 +495,13 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "unverifyTempleProfile",
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "unverifyTempleProfile",
           "filename": "lib/actions.js"
@@ -454,6 +514,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "unverifyTempleProfile",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "unverifyTempleProfile",
           "filename": "lib/actions.js"
@@ -477,13 +543,13 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "expressInterest",
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "expressInterest",
           "filename": "lib/actions.js"
@@ -496,6 +562,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "expressInterest",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "expressInterest",
           "filename": "lib/actions.js"
@@ -519,13 +591,13 @@
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "sendMessage",
           "filename": "lib/actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "sendMessage",
           "filename": "lib/actions.js"
@@ -544,6 +616,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "sendMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "sendMessage",
           "filename": "lib/actions.js"
@@ -573,13 +651,13 @@
           "filename": "lib/report-actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "getBlockedUsers",
           "filename": "lib/report-actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "getBlockedUsers",
           "filename": "lib/report-actions.js"
@@ -592,6 +670,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "getBlockedUsers",
+          "filename": "lib/report-actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "getBlockedUsers",
           "filename": "lib/report-actions.js"
@@ -621,13 +705,13 @@
           "filename": "lib/report-actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "blockUser",
           "filename": "lib/report-actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "blockUser",
           "filename": "lib/report-actions.js"
@@ -640,6 +724,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "blockUser",
+          "filename": "lib/report-actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "blockUser",
           "filename": "lib/report-actions.js"
@@ -669,13 +759,13 @@
           "filename": "lib/report-actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "unblockUser",
           "filename": "lib/report-actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "unblockUser",
           "filename": "lib/report-actions.js"
@@ -688,6 +778,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "unblockUser",
+          "filename": "lib/report-actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "unblockUser",
           "filename": "lib/report-actions.js"
@@ -717,13 +813,13 @@
           "filename": "lib/report-actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "getBlockedUserIdSet",
           "filename": "lib/report-actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "getBlockedUserIdSet",
           "filename": "lib/report-actions.js"
@@ -736,6 +832,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "getBlockedUserIdSet",
+          "filename": "lib/report-actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "getBlockedUserIdSet",
           "filename": "lib/report-actions.js"
@@ -765,13 +867,13 @@
           "filename": "lib/report-actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "resolveReport",
           "filename": "lib/report-actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "resolveReport",
           "filename": "lib/report-actions.js"
@@ -784,6 +886,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "resolveReport",
+          "filename": "lib/report-actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "resolveReport",
           "filename": "lib/report-actions.js"
@@ -813,13 +921,13 @@
           "filename": "lib/report-actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "isBlockedBetween",
           "filename": "lib/report-actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "isBlockedBetween",
           "filename": "lib/report-actions.js"
@@ -832,6 +940,12 @@
         },
         "app/dashboard/requests/page": {
           "moduleId": 16826,
+          "async": true,
+          "exportedName": "isBlockedBetween",
+          "filename": "lib/report-actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
           "async": true,
           "exportedName": "isBlockedBetween",
           "filename": "lib/report-actions.js"
@@ -861,13 +975,13 @@
           "filename": "lib/report-actions.js"
         },
         "app/dashboard/discover/[profileId]/page": {
-          "moduleId": 23098,
+          "moduleId": 45833,
           "async": true,
           "exportedName": "reportUser",
           "filename": "lib/report-actions.js"
         },
         "app/dashboard/discover/page": {
-          "moduleId": 17316,
+          "moduleId": 5651,
           "async": true,
           "exportedName": "reportUser",
           "filename": "lib/report-actions.js"
@@ -883,10 +997,136 @@
           "async": true,
           "exportedName": "reportUser",
           "filename": "lib/report-actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
+          "async": true,
+          "exportedName": "reportUser",
+          "filename": "lib/report-actions.js"
         }
       },
       "filename": "lib/report-actions.js",
       "exportedName": "reportUser"
+    },
+    "00ef8f0004c17ff319ba61a78b7554ec151802073c": {
+      "workers": {
+        "app/dashboard/discover/[profileId]/page": {
+          "moduleId": 45833,
+          "async": true,
+          "exportedName": "getSavedProfiles",
+          "filename": "lib/saved-profile-actions.js"
+        },
+        "app/dashboard/discover/page": {
+          "moduleId": 5651,
+          "async": true,
+          "exportedName": "getSavedProfiles",
+          "filename": "lib/saved-profile-actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
+          "async": true,
+          "exportedName": "getSavedProfiles",
+          "filename": "lib/saved-profile-actions.js"
+        }
+      },
+      "filename": "lib/saved-profile-actions.js",
+      "exportedName": "getSavedProfiles"
+    },
+    "4047ed23b27f5d80d932fb8c6218ed52cb2282e0a3": {
+      "workers": {
+        "app/dashboard/discover/[profileId]/page": {
+          "moduleId": 45833,
+          "async": true,
+          "exportedName": "saveProfile",
+          "filename": "lib/saved-profile-actions.js"
+        },
+        "app/dashboard/discover/page": {
+          "moduleId": 5651,
+          "async": true,
+          "exportedName": "saveProfile",
+          "filename": "lib/saved-profile-actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
+          "async": true,
+          "exportedName": "saveProfile",
+          "filename": "lib/saved-profile-actions.js"
+        }
+      },
+      "filename": "lib/saved-profile-actions.js",
+      "exportedName": "saveProfile"
+    },
+    "408a3d7fb7a4e105d4f963319449bf9122030df0d3": {
+      "workers": {
+        "app/dashboard/discover/[profileId]/page": {
+          "moduleId": 45833,
+          "async": true,
+          "exportedName": "unsaveProfile",
+          "filename": "lib/saved-profile-actions.js"
+        },
+        "app/dashboard/discover/page": {
+          "moduleId": 5651,
+          "async": true,
+          "exportedName": "unsaveProfile",
+          "filename": "lib/saved-profile-actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
+          "async": true,
+          "exportedName": "unsaveProfile",
+          "filename": "lib/saved-profile-actions.js"
+        }
+      },
+      "filename": "lib/saved-profile-actions.js",
+      "exportedName": "unsaveProfile"
+    },
+    "408e626f19522eee5d8aef8c4e87d5219210b9c0fb": {
+      "workers": {
+        "app/dashboard/discover/[profileId]/page": {
+          "moduleId": 45833,
+          "async": true,
+          "exportedName": "isProfileSaved",
+          "filename": "lib/saved-profile-actions.js"
+        },
+        "app/dashboard/discover/page": {
+          "moduleId": 5651,
+          "async": true,
+          "exportedName": "isProfileSaved",
+          "filename": "lib/saved-profile-actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
+          "async": true,
+          "exportedName": "isProfileSaved",
+          "filename": "lib/saved-profile-actions.js"
+        }
+      },
+      "filename": "lib/saved-profile-actions.js",
+      "exportedName": "isProfileSaved"
+    },
+    "40c5f3e610d318ec9ac64bd3657ff8b2dcd001a763": {
+      "workers": {
+        "app/dashboard/discover/[profileId]/page": {
+          "moduleId": 45833,
+          "async": true,
+          "exportedName": "getSavedProfileIdSet",
+          "filename": "lib/saved-profile-actions.js"
+        },
+        "app/dashboard/discover/page": {
+          "moduleId": 5651,
+          "async": true,
+          "exportedName": "getSavedProfileIdSet",
+          "filename": "lib/saved-profile-actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 31126,
+          "async": true,
+          "exportedName": "getSavedProfileIdSet",
+          "filename": "lib/saved-profile-actions.js"
+        }
+      },
+      "filename": "lib/saved-profile-actions.js",
+      "exportedName": "getSavedProfileIdSet"
     },
     "4006739760230a1cee2dd778fa1ceef6689ac574df": {
       "workers": {

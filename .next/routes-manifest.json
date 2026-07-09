@@ -168,6 +168,12 @@
       "namedRegex": "^/dashboard/requests(?:/)?$"
     },
     {
+      "page": "/dashboard/saved",
+      "regex": "^/dashboard/saved(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/saved(?:/)?$"
+    },
+    {
       "page": "/favicon.ico",
       "regex": "^/favicon\\.ico(?:/)?$",
       "routeKeys": {},

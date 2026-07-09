@@ -101,6 +101,10 @@ model User {
   blocksMade      Block[]  @relation("BlocksMade")
   blocksReceived  Block[]  @relation("BlocksReceived")
 
+  // Saved/bookmarked profiles (self-relation)
+  savedProfiles   SavedProfile[] @relation("SavedProfilesMade")
+  savedByProfiles SavedProfile[] @relation("SavedProfilesReceived")
+
   // Better Auth relations
   sessions            Session[]
   accounts            Account[]
@@ -135,6 +139,18 @@ model Block {
 
   @@unique([blockerId, blockedUserId])
   @@index([blockedUserId])
+}
+
+model SavedProfile {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation("SavedProfilesMade", fields: [userId], references: [id], onDelete: Cascade)
+  savedProfileId String
+  savedProfile   User     @relation("SavedProfilesReceived", fields: [savedProfileId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+
+  @@unique([userId, savedProfileId])
+  @@index([savedProfileId])
 }
 
 model ProfilePhoto {

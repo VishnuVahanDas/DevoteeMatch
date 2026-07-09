@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { DevotionalLogo } from "@/components/DevotionalLogo";
-import { LayoutDashboard, User, Search, Heart, MessageCircle, ShieldCheck, Settings, Flag } from "lucide-react";
+import { LayoutDashboard, User, Search, Heart, MessageCircle, ShieldCheck, Settings, Flag, Bookmark } from "lucide-react";
 import SignOutButton from "@/components/SignOutButton";
 import { USER_ROLES, canAccessMatchmaking, getMatchmakingAccessState } from "@/lib/verification";
 
@@ -47,6 +47,7 @@ export default async function DashboardLayout({ children }) {
   if (canBrowseMatches) {
     navItems.push(
       { href: "/dashboard/discover", label: "Discover Matches", icon: Search },
+      { href: "/dashboard/saved", label: "Saved Profiles", icon: Bookmark },
       { href: "/dashboard/requests", label: "Connection Requests", icon: Heart },
       { href: "/dashboard/messages", label: "Messages", icon: MessageCircle },
     );

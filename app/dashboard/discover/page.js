@@ -7,6 +7,7 @@ import Link from "next/link";
 import { expressInterest } from "@/lib/actions";
 import { USER_ROLES, VERIFICATION_STATUSES, canAccessMatchmaking, getMatchmakingAccessState } from "@/lib/verification";
 import { getBlockedUserIdSet } from "@/lib/report-actions";
+import { saveProfile, unsaveProfile, getSavedProfileIdSet } from "@/lib/saved-profile-actions";
 import TempleAccessNotice from "@/components/TempleAccessNotice";
 
 export const dynamic = 'force-dynamic';
@@ -57,6 +58,7 @@ export default async function DiscoverMatches({ searchParams }) {
 
   // Blocked relationships are hidden in both directions: if A blocked B, neither sees the other.
   const blockedUserIds = await getBlockedUserIdSet(currentUser.id);
+  const savedProfileIds = await getSavedProfileIdSet(currentUser.id);
 
   // Fetch public profiles only. Temple admins never appear in discover results.
   let potentialMatches = await prisma.user.findMany({
@@ -177,11 +179,14 @@ export default async function DiscoverMatches({ searchParams }) {
       {filtered.length > 0 ? (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((match) => (
-            <MatchCard 
-              key={match.id} 
-              match={match} 
-              currentUser={currentUser} 
+            <MatchCard
+              key={match.id}
+              match={match}
+              currentUser={currentUser}
               expressInterestAction={expressInterest}
+              isSaved={savedProfileIds.has(match.id)}
+              saveProfileAction={saveProfile}
+              unsaveProfileAction={unsaveProfile}
             />
           ))}
         </div>

@@ -15,6 +15,7 @@
   "/dashboard/page": "app/dashboard/page.js",
   "/dashboard/profile/page": "app/dashboard/profile/page.js",
   "/dashboard/requests/page": "app/dashboard/requests/page.js",
+  "/dashboard/saved/page": "app/dashboard/saved/page.js",
   "/favicon.ico/route": "app/favicon.ico/route.js",
   "/forgot-password/page": "app/forgot-password/page.js",
   "/login/page": "app/login/page.js",

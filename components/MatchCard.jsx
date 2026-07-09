@@ -5,8 +5,16 @@ import { calculateCompatibility, getAge } from '@/lib/matching';
 import { toast } from 'sonner';
 import Link from 'next/link';
 import LastSeenBadge from '@/components/LastSeenBadge';
+import SaveProfileButton from '@/components/SaveProfileButton';
 
-export default function MatchCard({ match, currentUser, expressInterestAction }) {
+export default function MatchCard({
+  match,
+  currentUser,
+  expressInterestAction,
+  isSaved = false,
+  saveProfileAction,
+  unsaveProfileAction,
+}) {
   const [isExpressing, setIsExpressing] = useState(false);
   const [interestSent, setInterestSent] = useState(false);
 
@@ -55,9 +63,19 @@ export default function MatchCard({ match, currentUser, expressInterestAction })
           {match.temple && <div className="text-xs text-[#9B2335] mt-0.5">{match.temple}</div>}
           <LastSeenBadge date={match.lastSeen} className="text-xs text-[#6B5B4F]/70 mt-0.5 block" />
         </div>
-        <div className="text-right">
-          <div className="match-score text-3xl font-semibold tabular-nums tracking-[-1px]">{compatibility}</div>
-          <div className="text-[10px] text-[#6B5B4F] -mt-1">compat</div>
+        <div className="flex flex-col items-end gap-2">
+          {!isTempleAdmin && saveProfileAction && unsaveProfileAction ? (
+            <SaveProfileButton
+              profileId={match.id}
+              initialSaved={isSaved}
+              saveProfileAction={saveProfileAction}
+              unsaveProfileAction={unsaveProfileAction}
+            />
+          ) : null}
+          <div className="text-right">
+            <div className="match-score text-3xl font-semibold tabular-nums tracking-[-1px]">{compatibility}</div>
+            <div className="text-[10px] text-[#6B5B4F] -mt-1">compat</div>
+          </div>
         </div>
       </div>
 
