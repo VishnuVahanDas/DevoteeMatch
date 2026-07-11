@@ -29,6 +29,16 @@ enum ReportStatus {
   DISMISSED
 }
 
+enum SuggestionStatus {
+  ACTIVE
+  VIEWED
+  DISMISSED
+}
+
+enum NotificationType {
+  PROFILE_SUGGESTION
+}
+
 model User {
   id            String    @id @default(cuid())
   // Better Auth fields
@@ -110,6 +120,13 @@ model User {
   savedProfiles   SavedProfile[] @relation("SavedProfilesMade")
   savedByProfiles SavedProfile[] @relation("SavedProfilesReceived")
 
+  // Temple-admin profile suggestions (self-relations, distinct from the above)
+  suggestionsReceived ProfileSuggestion[] @relation("SuggestionsReceived")
+  suggestionsAsSubject ProfileSuggestion[] @relation("SuggestionsAsSubject")
+  suggestionsMadeAsAdmin ProfileSuggestion[] @relation("SuggestionsMadeByAdmin")
+
+  notifications Notification[] @relation("UserNotifications")
+
   // Better Auth relations
   sessions            Session[]
   accounts            Account[]
@@ -156,6 +173,38 @@ model SavedProfile {
 
   @@unique([userId, savedProfileId])
   @@index([savedProfileId])
+}
+
+model ProfileSuggestion {
+  id                 String           @id @default(cuid())
+  suggestedToUserId  String
+  suggestedToUser    User             @relation("SuggestionsReceived", fields: [suggestedToUserId], references: [id], onDelete: Cascade)
+  suggestedProfileId String
+  suggestedProfile   User             @relation("SuggestionsAsSubject", fields: [suggestedProfileId], references: [id], onDelete: Cascade)
+  suggestedByAdminId String
+  suggestedByAdmin   User             @relation("SuggestionsMadeByAdmin", fields: [suggestedByAdminId], references: [id], onDelete: Cascade)
+  status             SuggestionStatus @default(ACTIVE)
+  createdAt          DateTime         @default(now())
+  viewedAt           DateTime?
+
+  @@unique([suggestedToUserId, suggestedProfileId])
+  @@index([suggestedToUserId, status])
+  @@index([suggestedProfileId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  body      String           @db.Text
+  relatedId String?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
 }
 
 model ProfilePhoto {

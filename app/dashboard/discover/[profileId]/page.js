@@ -18,6 +18,8 @@ import FullQuestionnaireDetails from "@/components/FullQuestionnaireDetails";
 import { getQuestionnaireSections } from "@/lib/profile-questionnaire";
 import { isBlockedBetween, reportUser, blockUser } from "@/lib/report-actions";
 import { isProfileSaved, saveProfile, unsaveProfile } from "@/lib/saved-profile-actions";
+import { getSuggestedProfileIdSet } from "@/lib/suggestion-actions";
+import TempleRecommendationBadge from "@/components/TempleRecommendationBadge";
 
 export const dynamic = "force-dynamic";
 
@@ -184,6 +186,9 @@ export default async function DiscoverProfilePage({ params }) {
   const savedResult = isTempleAdmin ? null : await isProfileSaved(profile.id);
   const isSaved = Boolean(savedResult?.success && savedResult.saved);
 
+  const suggestedProfileIds = isTempleAdmin ? new Set() : await getSuggestedProfileIdSet(currentUser.id);
+  const isSuggested = suggestedProfileIds.has(profile.id);
+
   const age = getAge(profile.dob);
   const compatibility = getCompatibilityBreakdown(currentUser, profile);
   const location = profile.city || profile.location || profile.country || "Location not shared";
@@ -217,6 +222,7 @@ export default async function DiscoverProfilePage({ params }) {
       <div className="flex items-start justify-between gap-4 mb-6">
         <div>
           <div className="text-xs uppercase tracking-[2px] text-[#9B2335] mb-2">Discover Matches</div>
+          {isSuggested && <TempleRecommendationBadge className="inline-flex items-center gap-1 rounded-full border border-[#C9A961]/40 bg-[#FFF7E6] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[1.2px] text-[#9B2335] mb-2" />}
           <h1 className="text-3xl font-semibold tracking-tight">{profile.name}</h1>
           <p className="text-sm text-[#6B5B4F] mt-1">
             Profile details and compatibility notes.

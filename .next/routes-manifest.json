@@ -162,6 +162,12 @@
       "namedRegex": "^/dashboard/messages(?:/)?$"
     },
     {
+      "page": "/dashboard/notifications",
+      "regex": "^/dashboard/notifications(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/notifications(?:/)?$"
+    },
+    {
       "page": "/dashboard/profile",
       "regex": "^/dashboard/profile(?:/)?$",
       "routeKeys": {},

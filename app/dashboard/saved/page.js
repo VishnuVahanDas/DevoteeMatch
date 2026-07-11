@@ -5,6 +5,7 @@ import Link from "next/link";
 import { calculateCompatibility, getAge } from "@/lib/matching";
 import { expressInterest } from "@/lib/actions";
 import { unsaveProfile, getSavedProfiles } from "@/lib/saved-profile-actions";
+import { getSuggestedProfileIdSet } from "@/lib/suggestion-actions";
 import { USER_ROLES, canAccessMatchmaking, getMatchmakingAccessState } from "@/lib/verification";
 import TempleAccessNotice from "@/components/TempleAccessNotice";
 import SavedProfilesSection from "@/components/SavedProfilesSection";
@@ -75,6 +76,8 @@ export default async function SavedProfilesPage() {
     connectionByProfileId.set(otherId, state);
   });
 
+  const suggestedProfileIds = isTempleAdmin ? new Set() : await getSuggestedProfileIdSet(currentUser.id);
+
   const savedProfiles = savedRows.map((row) => ({
     savedRecordId: row.id,
     savedAt: row.createdAt,
@@ -82,6 +85,7 @@ export default async function SavedProfilesPage() {
     age: getAge(row.savedProfile.dob),
     compatibility: calculateCompatibility(currentUser, row.savedProfile),
     interestState: connectionByProfileId.get(row.savedProfile.id) || "available",
+    isSuggested: suggestedProfileIds.has(row.savedProfile.id),
   }));
 
   return (

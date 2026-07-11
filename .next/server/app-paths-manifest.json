@@ -13,6 +13,7 @@
   "/dashboard/discover/[profileId]/page": "app/dashboard/discover/[profileId]/page.js",
   "/dashboard/discover/page": "app/dashboard/discover/page.js",
   "/dashboard/messages/page": "app/dashboard/messages/page.js",
+  "/dashboard/notifications/page": "app/dashboard/notifications/page.js",
   "/dashboard/page": "app/dashboard/page.js",
   "/dashboard/profile/page": "app/dashboard/profile/page.js",
   "/dashboard/requests/page": "app/dashboard/requests/page.js",

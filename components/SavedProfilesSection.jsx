@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { toast } from 'sonner';
 import { Bookmark, BookmarkX } from 'lucide-react';
 import LastSeenBadge from '@/components/LastSeenBadge';
+import TempleRecommendationBadge from '@/components/TempleRecommendationBadge';
 
 const STATUS_LABELS = {
   sent: 'Interest Sent',
@@ -13,7 +14,7 @@ const STATUS_LABELS = {
 };
 
 function SavedProfileCard({ entry, isTempleAdmin, unsaveProfileAction, expressInterestAction, onUnsaved }) {
-  const { profile, age, compatibility, interestState } = entry;
+  const { profile, age, compatibility, interestState, isSuggested } = entry;
   const [isPending, startTransition] = useTransition();
   const [isExpressing, setIsExpressing] = useState(false);
   const [currentInterestState, setCurrentInterestState] = useState(interestState);
@@ -61,6 +62,7 @@ function SavedProfileCard({ entry, isTempleAdmin, unsaveProfileAction, expressIn
           <div className="w-16 h-16 rounded-full bg-[#E8DFD0] flex items-center justify-center text-2xl flex-shrink-0">🙏</div>
         )}
         <div className="flex-1 min-w-0">
+          {isSuggested && <TempleRecommendationBadge className="inline-flex items-center gap-1 rounded-full border border-[#C9A961]/40 bg-[#FFF7E6] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[1.2px] text-[#9B2335] mb-1" />}
           <div className="font-medium text-lg truncate">{profile.name}</div>
           <div className="text-sm text-[#6B5B4F]">{age} • {profile.city || profile.location || 'Location not set'}</div>
           {profile.temple && <div className="text-xs text-[#9B2335] mt-0.5">{profile.temple}</div>}

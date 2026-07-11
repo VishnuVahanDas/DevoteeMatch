@@ -5,6 +5,7 @@ import VerificationEmail from "./templates/verification-email.jsx";
 import ResetPasswordEmail from "./templates/reset-password-email.jsx";
 import PendingApprovalEmail from "./templates/pending-approval-email.jsx";
 import ProfileApprovedEmail from "./templates/profile-approved-email.jsx";
+import ProfileSuggestionEmail from "./templates/profile-suggestion-email.jsx";
 
 const isProd = process.env.NODE_ENV === "production";
 const DEFAULT_FROM_EMAIL = "DevoteeMatch <no-reply@devoteematch.local>";
@@ -226,5 +227,15 @@ export async function sendProfileApprovedEmail({ to, name, url }) {
     react: ProfileApprovedEmail({ name, url }),
     url,
     type: "profile-approved",
+  });
+}
+
+export async function sendProfileSuggestionEmail({ to, name, suggestedName, url }) {
+  await sendEmail({
+    to,
+    subject: "The temple has recommended a profile for you",
+    react: ProfileSuggestionEmail({ name, suggestedName, url }),
+    url,
+    type: "profile-suggestion",
   });
 }

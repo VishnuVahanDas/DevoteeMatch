@@ -4,6 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { approveTempleProfile, unverifyTempleProfile, permanentlyDeleteTempleProfile, searchUsersByContact, setMessagingEnabled } from "@/lib/actions";
+import { suggestProfileToUser } from "@/lib/suggestion-actions";
+import SuggestProfileButton from "@/components/SuggestProfileButton";
 import { getAge } from "@/lib/matching";
 import { USER_ROLES, VERIFICATION_STATUSES } from "@/lib/verification";
 import { logAdminProfileView } from "@/lib/admin-audit";
@@ -379,6 +381,13 @@ function ProfileCard({ profile }) {
               </Link>
 
               <DownloadProfilePdfButton profileId={profile.id} profileName={profile.name} />
+
+              <SuggestProfileButton
+                profileId={profile.id}
+                profileName={profile.name}
+                searchUsersByContactAction={searchUsersByContact}
+                suggestProfileToUserAction={suggestProfileToUser}
+              />
 
               <MessagingAccessControl
                 profileId={profile.id}

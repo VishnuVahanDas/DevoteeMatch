@@ -4,9 +4,10 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { DevotionalLogo } from "@/components/DevotionalLogo";
-import { LayoutDashboard, User, Search, Heart, MessageCircle, ShieldCheck, Settings, Flag, Bookmark, Users } from "lucide-react";
+import { LayoutDashboard, User, Search, Heart, MessageCircle, ShieldCheck, Settings, Flag, Bookmark, Users, Bell } from "lucide-react";
 import SignOutButton from "@/components/SignOutButton";
 import { USER_ROLES, canAccessMatchmaking, getMatchmakingAccessState } from "@/lib/verification";
+import { getUnreadNotificationCount } from "@/lib/notification-actions";
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +38,7 @@ export default async function DashboardLayout({ children }) {
   const isTempleAdmin = currentUser.role === USER_ROLES.TEMPLE_ADMIN;
   const canBrowseMatches = canAccessMatchmaking(currentUser);
   const accessState = getMatchmakingAccessState(currentUser);
+  const unreadNotificationCount = await getUnreadNotificationCount();
 
   const navItems = [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -118,7 +120,19 @@ export default async function DashboardLayout({ children }) {
           <div className="text-sm text-[#6B5B4F]">
             Hare Krishna, <span className="font-medium text-[#3F2A1E]">{currentUser?.name?.split(" ")[0]}</span> 🙏
           </div>
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex items-center gap-4 text-sm">
+            <Link
+              href="/dashboard/notifications"
+              className="relative inline-flex items-center justify-center rounded-full border border-[#E8DFD0] w-9 h-9 hover:bg-[#FDF8F0]"
+              aria-label={unreadNotificationCount > 0 ? `Notifications (${unreadNotificationCount} unread)` : 'Notifications'}
+            >
+              <Bell size={16} className="text-[#9B2335]" />
+              {unreadNotificationCount > 0 ? (
+                <span className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-[#9B2335] px-1 text-[10px] font-semibold text-white">
+                  {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
+                </span>
+              ) : null}
+            </Link>
             <Link href="/dashboard/profile" className="hover:underline">Edit Profile</Link>
           </div>
         </header>

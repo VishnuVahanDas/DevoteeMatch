@@ -13,6 +13,7 @@
   "/dashboard/discover/[profileId]/page": "/dashboard/discover/[profileId]",
   "/dashboard/discover/page": "/dashboard/discover",
   "/dashboard/messages/page": "/dashboard/messages",
+  "/dashboard/notifications/page": "/dashboard/notifications",
   "/dashboard/page": "/dashboard",
   "/dashboard/profile/page": "/dashboard/profile",
   "/dashboard/requests/page": "/dashboard/requests",
