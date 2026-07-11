@@ -6,10 +6,18 @@ import { sendMessage } from '@/lib/actions';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'sonner';
 
-export default function MessageInput({ connectionId }) {
+export default function MessageInput({ connectionId, messagingDisabled }) {
   const [content, setContent] = useState('');
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
+
+  if (messagingDisabled) {
+    return (
+      <div className="p-4 border-t border-[#E8DFD0] bg-[#FFF7F5] text-sm text-[#8D1E31] text-center">
+        Messaging is currently disabled for your account
+      </div>
+    );
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();

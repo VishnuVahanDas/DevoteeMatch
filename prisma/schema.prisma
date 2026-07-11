@@ -84,6 +84,11 @@ model User {
   // Verification
   verificationStatus String? @default("pending") // pending, verified, trusted, temple_verified
 
+  // Admin-controlled messaging access (independent of verification/blocks)
+  messagingDisabled       Boolean   @default(false)
+  messagingDisabledReason String?   @db.Text
+  messagingDisabledAt     DateTime?
+
   lastSeen      DateTime  @default(now())
 
   createdAt     DateTime  @default(now())

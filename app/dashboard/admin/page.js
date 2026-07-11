@@ -3,17 +3,21 @@ import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { approveTempleProfile, unverifyTempleProfile, permanentlyDeleteTempleProfile } from "@/lib/actions";
+import { approveTempleProfile, unverifyTempleProfile, permanentlyDeleteTempleProfile, searchUsersByContact, setMessagingEnabled } from "@/lib/actions";
 import { getAge } from "@/lib/matching";
 import { USER_ROLES, VERIFICATION_STATUSES } from "@/lib/verification";
 import { logAdminProfileView } from "@/lib/admin-audit";
 import PermanentDeleteProfileForm from "@/components/PermanentDeleteProfileForm";
 import MarkUnverifiedProfileForm from "@/components/MarkUnverifiedProfileForm";
+import MessagingAccessControl from "@/components/MessagingAccessControl";
 import DownloadProfilePdfButton from "@/components/DownloadProfilePdfButton";
 import FullQuestionnaireDetails, { InfoPill } from "@/components/FullQuestionnaireDetails";
 import { getQuestionnaireSections } from "@/lib/profile-questionnaire";
 import LastSeenBadge from "@/components/LastSeenBadge";
-import { BadgeCheck, Clock3, ShieldCheck, Sparkles, ArrowLeft, Eye } from "lucide-react";
+import { CompareSelectionProvider } from "@/components/CompareSelection";
+import CompareCheckbox from "@/components/CompareCheckbox";
+import CompareSelectedBar from "@/components/CompareSelectedBar";
+import { BadgeCheck, Clock3, ShieldCheck, Sparkles, ArrowLeft, Eye, Search } from "lucide-react";
 
 const STATUS_META = {
   [VERIFICATION_STATUSES.PENDING]: { label: "Email Pending", icon: Clock3, className: "bg-[#FDF1D6] text-[#9B5B17]" },
@@ -32,6 +36,7 @@ export default async function TempleReviewPage({ searchParams }) {
   const deleteError = getDeleteErrorMessage(params?.deleteError);
   const unverified = params?.unverified === '1';
   const unverifyError = getUnverifyErrorMessage(params?.unverifyError);
+  const searchQuery = typeof params?.q === 'string' ? params.q : '';
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {
     redirect('/login');
@@ -45,6 +50,10 @@ export default async function TempleReviewPage({ searchParams }) {
   if (!currentUser || currentUser.role !== USER_ROLES.TEMPLE_ADMIN) {
     redirect('/dashboard');
   }
+
+  const searchResult = searchQuery ? await searchUsersByContact(searchQuery) : null;
+  const searchResults = searchResult?.success ? searchResult.data : [];
+  const searchError = searchResult && !searchResult.success ? searchResult.error : '';
 
   const allProfiles = await prisma.user.findMany({
     where: {
@@ -79,6 +88,9 @@ export default async function TempleReviewPage({ searchParams }) {
       createdAt: true,
       updatedAt: true,
       lastSeen: true,
+      messagingDisabled: true,
+      messagingDisabledReason: true,
+      messagingDisabledAt: true,
     },
   });
 
@@ -96,6 +108,7 @@ export default async function TempleReviewPage({ searchParams }) {
   const approvedCount = publicProfiles.length;
 
   return (
+    <CompareSelectionProvider>
     <div>
       {approveError ? (
         <div className="mb-6 rounded-2xl border border-[#E7C8C4] bg-[#FFF7F5] px-4 py-3 text-sm text-[#8D1E31]" role="alert">
@@ -144,6 +157,55 @@ export default async function TempleReviewPage({ searchParams }) {
         </p>
       </div>
 
+      <form method="GET" className="sacred-card p-6 rounded-2xl mb-10 flex flex-col sm:flex-row gap-4 sm:items-end">
+        <div className="flex-1">
+          <label className="text-sm text-[#6B5B4F] block mb-1">Search by mobile or email</label>
+          <input
+            type="text"
+            name="q"
+            defaultValue={searchQuery}
+            placeholder="9876543210 or devotee@example.com"
+            className="sacred-input w-full rounded-xl px-3 py-2 text-sm"
+          />
+        </div>
+        <div className="flex gap-3">
+          <button type="submit" data-testid="admin-search-submit" className="sacred-button sacred-button-primary inline-flex items-center justify-center gap-2 px-6 py-2 rounded-full text-sm">
+            <Search size={16} /> Search
+          </button>
+          {searchQuery ? (
+            <Link href="/dashboard/admin" className="px-6 py-2 text-sm border border-[#E8DFD0] rounded-full hover:bg-[#FDF8F0] inline-flex items-center justify-center">
+              Clear
+            </Link>
+          ) : null}
+        </div>
+      </form>
+
+      {searchQuery ? (
+        <div className="mb-10">
+          <div className="flex items-center gap-2 mb-4">
+            <Search size={18} className="text-[#9B2335]" />
+            <h3 className="text-xl font-semibold tracking-tight">Search Results</h3>
+            <span className="text-sm text-[#6B5B4F]">({searchResults.length})</span>
+          </div>
+
+          {searchError ? (
+            <div className="sacred-card p-8 rounded-2xl text-center">
+              <p className="text-[#8D1E31]">{searchError}</p>
+            </div>
+          ) : searchResults.length > 0 ? (
+            <div className="space-y-4">
+              {searchResults.map((profile) => (
+                <SearchResultCard key={profile.id} profile={profile} />
+              ))}
+            </div>
+          ) : (
+            <div className="sacred-card p-8 rounded-2xl text-center">
+              <p className="text-[#6B5B4F]">No matches found for &ldquo;{searchQuery}&rdquo;.</p>
+            </div>
+          )}
+        </div>
+      ) : null}
+
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
         <StatCard icon={Sparkles} label="Ready for Review" value={totalReviewable} />
         <StatCard icon={BadgeCheck} label="Already Public" value={approvedCount} />
@@ -177,6 +239,52 @@ export default async function TempleReviewPage({ searchParams }) {
         profiles={readyProfiles}
         emptyMessage="No profiles are waiting for temple review right now."
       />
+
+      <CompareSelectedBar />
+    </div>
+    </CompareSelectionProvider>
+  );
+}
+
+function SearchResultCard({ profile }) {
+  const locationLine = profile.city || profile.location || 'Unknown location';
+  const statusMeta = STATUS_META[profile.verificationStatus] || STATUS_META[VERIFICATION_STATUSES.PENDING];
+  const StatusIcon = statusMeta.icon;
+
+  return (
+    <div className="sacred-card p-5 rounded-2xl flex items-center gap-4">
+      <Link
+        href={`/dashboard/discover/${profile.id}`}
+        className="flex flex-1 min-w-0 items-center gap-4 hover:opacity-90 transition-opacity"
+      >
+        {profile.profilePhoto ? (
+          <img src={profile.profilePhoto} alt={profile.name} className="w-16 h-16 rounded-xl object-cover border border-[#E8DFD0]" />
+        ) : (
+          <div className="w-16 h-16 rounded-xl border border-dashed border-[#E8DFD0] bg-[#FBF4E8] flex items-center justify-center text-2xl shrink-0">
+            🙏
+          </div>
+        )}
+
+        <div className="flex-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 mb-1">
+            <h4 className="text-base font-semibold tracking-tight truncate">{profile.name}</h4>
+            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[1.2px] ${statusMeta.className}`}>
+              <StatusIcon size={11} /> {statusMeta.label}
+            </span>
+          </div>
+          <p className="text-sm text-[#6B5B4F] truncate">{profile.email} • {profile.mobile || 'No mobile on file'}</p>
+          <p className="text-xs text-[#6B5B4F]/70 mt-0.5">
+            {locationLine} • Joined {profile.createdAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+          </p>
+        </div>
+      </Link>
+
+      <div className="flex flex-col items-end gap-2 shrink-0">
+        <CompareCheckbox profileId={profile.id} />
+        <Link href={`/dashboard/discover/${profile.id}`} aria-label={`View ${profile.name}'s profile`}>
+          <Eye size={18} className="text-[#9B2335]" />
+        </Link>
+      </div>
     </div>
   );
 }
@@ -242,6 +350,10 @@ function ProfileCard({ profile }) {
             </div>
 
             <div className="shrink-0 flex flex-col items-stretch gap-2">
+              <div className="flex justify-center">
+                <CompareCheckbox profileId={profile.id} />
+              </div>
+
               {profile.verificationStatus === VERIFICATION_STATUSES.VERIFIED ? (
                 <form action={approveTempleProfile}>
                   <input type="hidden" name="profileId" value={profile.id} />
@@ -267,6 +379,15 @@ function ProfileCard({ profile }) {
               </Link>
 
               <DownloadProfilePdfButton profileId={profile.id} profileName={profile.name} />
+
+              <MessagingAccessControl
+                profileId={profile.id}
+                profileName={profile.name}
+                messagingDisabled={profile.messagingDisabled}
+                messagingDisabledReason={profile.messagingDisabledReason}
+                messagingDisabledAt={profile.messagingDisabledAt}
+                setMessagingEnabledAction={setMessagingEnabled}
+              />
 
               <PermanentDeleteProfileForm
                 profileId={profile.id}

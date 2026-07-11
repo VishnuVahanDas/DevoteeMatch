@@ -149,13 +149,13 @@ export default async function Messages({ searchParams }) {
                 <ViewProfileLink userId={otherUser.id} />
               </div>
 
-              <MessageThread 
-                initialMessages={messages} 
-                connectionId={selectedConnection.id} 
-                currentUserId={userId} 
+              <MessageThread
+                initialMessages={messages}
+                connectionId={selectedConnection.id}
+                currentUserId={userId}
               />
 
-              <MessageInput connectionId={selectedConnection.id} />
+              <MessageInput connectionId={selectedConnection.id} messagingDisabled={currentUser.messagingDisabled} />
             </>
           ) : (
             <div className="flex-1 flex items-center justify-center text-[#6B5B4F]">

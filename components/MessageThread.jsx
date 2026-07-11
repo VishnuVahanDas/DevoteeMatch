@@ -49,9 +49,11 @@ export default function MessageThread({ initialMessages, connectionId, currentUs
       });
     });
 
-    // Re-join on reconnect (important for auth + room)
-    socketInstance.on('connect', () => {
-      console.log('Socket connected/reconnected, re-joining room');
+    // The server authenticates asynchronously after the transport connects, so wait
+    // for its explicit "authenticated" signal before joining — emitting "join-room"
+    // straight off "connect" can race ahead of the server registering its listener.
+    socketInstance.on('authenticated', () => {
+      console.log('Socket authenticated, joining room');
       joinRoom();
     });
 

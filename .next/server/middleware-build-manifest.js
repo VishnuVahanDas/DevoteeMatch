@@ -7,15 +7,15 @@ globalThis.__BUILD_MANIFEST = {
     "static/chunks/0cz1d0mv5g_q7.js"
   ],
   "lowPriorityFiles": [
-    "static/ilVD8NZNME_Q3-4e0noSG/_buildManifest.js",
-    "static/ilVD8NZNME_Q3-4e0noSG/_ssgManifest.js",
-    "static/ilVD8NZNME_Q3-4e0noSG/_clientMiddlewareManifest.js"
+    "static/xz43dyCTsEK-X_mCGYESo/_buildManifest.js",
+    "static/xz43dyCTsEK-X_mCGYESo/_ssgManifest.js",
+    "static/xz43dyCTsEK-X_mCGYESo/_clientMiddlewareManifest.js"
   ],
   "rootMainFiles": [
     "static/chunks/2ermjfg3ds2ox.js",
-    "static/chunks/1cic2vlu0tna9.js",
+    "static/chunks/1t2-8baglfrj1.js",
     "static/chunks/2hw3miau11gka.js",
     "static/chunks/07m78s1kf1kzv.js",
-    "static/chunks/turbopack-41ubfeiuhktwr.js"
+    "static/chunks/turbopack-1r91en__ey9zx.js"
   ]
 };

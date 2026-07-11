@@ -108,12 +108,6 @@
       "namedRegex": "^/api/resend\\-verification(?:/)?$"
     },
     {
-      "page": "/api/socket/io",
-      "regex": "^/api/socket/io(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/api/socket/io(?:/)?$"
-    },
-    {
       "page": "/check-email",
       "regex": "^/check\\-email(?:/)?$",
       "routeKeys": {},
@@ -136,6 +130,18 @@
       "regex": "^/dashboard/admin(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/dashboard/admin(?:/)?$"
+    },
+    {
+      "page": "/dashboard/admin/compare",
+      "regex": "^/dashboard/admin/compare(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/admin/compare(?:/)?$"
+    },
+    {
+      "page": "/dashboard/admin/interactions",
+      "regex": "^/dashboard/admin/interactions(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dashboard/admin/interactions(?:/)?$"
     },
     {
       "page": "/dashboard/admin/reports",

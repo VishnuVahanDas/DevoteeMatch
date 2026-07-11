@@ -22,18 +22,17 @@ function hoursAgo(hours) {
 async function main() {
   console.log('🌱 Starting seed...');
 
-  // Clean previous test data (reverse FK order, transactional for reliability)
-  await prisma.$transaction([
-    prisma.message.deleteMany({}),
-    prisma.connection.deleteMany({}),
-    prisma.user.deleteMany({
-      where: {
-        email: {
-          endsWith: '@test.dev',
-        },
+  // Clean previous test data. Connection and Message both have onDelete: Cascade
+  // back to User (see prisma/schema.prisma), so deleting only the @test.dev users
+  // is sufficient — their connections and messages cascade automatically. Deleting
+  // Connection/Message unscoped here previously wiped every user's data, test or not.
+  await prisma.user.deleteMany({
+    where: {
+      email: {
+        endsWith: '@test.dev',
       },
-    }),
-  ]);
+    },
+  });
 
   const testUsers = [
     {
