@@ -1,42 +1,16 @@
 import Link from "next/link";
 import { DevotionalLogo, LotusIcon } from "@/components/DevotionalLogo";
+import { LandingNav } from "@/components/LandingNav";
 import { ArrowRight, Heart, Users, Shield } from "lucide-react";
 
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#FDF8F0] text-[#3F2A1E]">
       {/* Elegant Fixed Nav */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#FDF8F0]/95 backdrop-blur-md border-b border-[#E8DFD0]">
-        <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link href="/">
-            <DevotionalLogo size="default" showTagline />
-          </Link>
-
-          <div className="flex items-center gap-8 text-sm font-medium">
-            <a href="#how" className="hover:text-[#9B2335] transition-colors">How it Works</a>
-            <a href="#about" className="hover:text-[#9B2335] transition-colors">About</a>
-            <a href="#temples" className="hover:text-[#9B2335] transition-colors">Temples</a>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <Link 
-              href="/login" 
-              className="px-5 py-2 text-sm font-medium hover:text-[#9B2335] transition-colors"
-            >
-              Login
-            </Link>
-            <Link 
-              href="/signup" 
-              className="sacred-button px-6 py-2.5 rounded-full bg-[#9B2335] text-white text-sm font-medium hover:bg-[#7a1c29] flex items-center gap-2"
-            >
-              Begin Your Journey <ArrowRight size={16} />
-            </Link>
-          </div>
-        </div>
-      </nav>
+      <LandingNav />
 
       {/* Hero - Sacred & Moving */}
-      <div className="pt-20 pb-16 px-6">
+      <div className="pt-16 sm:pt-20 pb-16 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto pt-16 pb-12 text-center">
           <div className="flex justify-center mb-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#E8DFD0] text-sm text-[#6B5B4F]">
@@ -45,12 +19,12 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <h1 className="text-6xl md:text-7xl font-semibold tracking-tighter leading-[1.05] mb-6">
+          <h1 className="text-4xl sm:text-6xl md:text-7xl font-semibold tracking-tighter leading-[1.1] sm:leading-[1.05] mb-6">
             Find Your Eternal<br />Companion in<br />
             <span className="text-[#9B2335]">Krishna Consciousness</span>
           </h1>
 
-          <p className="max-w-2xl mx-auto text-xl text-[#6B5B4F] leading-relaxed mb-10">
+          <p className="max-w-2xl mx-auto text-base sm:text-xl text-[#6B5B4F] leading-relaxed mb-10">
             DevoteeMatch by ISKCON Grihastha Devotees — Where devotion meets destiny in grihastha-ashrama.
             A sacred space for sincere devotees to find spiritually compatible life partners.
           </p>
@@ -78,7 +52,7 @@ export default function LandingPage() {
 
       {/* Trust Bar */}
       <div className="border-y border-[#E8DFD0] bg-white/60 py-5">
-        <div className="max-w-5xl mx-auto px-6 flex flex-wrap justify-center items-center gap-x-12 gap-y-3 text-sm text-[#6B5B4F]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-wrap justify-center items-center gap-x-8 sm:gap-x-12 gap-y-3 text-sm text-[#6B5B4F]">
           <div className="flex items-center gap-2">
             <Users size={18} className="text-[#9B2335]" /> <span><strong>.</strong> Devotees Matched</span>
           </div>
@@ -92,10 +66,10 @@ export default function LandingPage() {
       </div>
 
       {/* How it Works */}
-      <div id="how" className="max-w-6xl mx-auto px-6 py-20">
+      <div id="how" className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
         <div className="text-center mb-12">
           <div className="text-[#9B2335] text-sm tracking-[2px] font-medium mb-2">THE PATH TO GRHASTHA-ASHRAMA</div>
-          <h2 className="text-5xl font-semibold tracking-tight">How It Works</h2>
+          <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight">How It Works</h2>
         </div>
 
         <div className="grid md:grid-cols-4 gap-6">
@@ -116,9 +90,9 @@ export default function LandingPage() {
 
       {/* Testimonials */}
       <div className="bg-white border-y border-[#E8DFD0] py-16">
-        <div className="max-w-4xl mx-auto px-6">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10">
-            <h3 className="text-3xl font-semibold tracking-tight">Stories of Devotion</h3>
+            <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight">Stories of Devotion</h3>
           </div>
           <div className="grid md:grid-cols-2 gap-8">
             {[
@@ -146,14 +120,14 @@ export default function LandingPage() {
       </div>
 
       {/* Final CTA */}
-      <div className="py-20 text-center px-6">
+      <div className="py-16 sm:py-20 text-center px-4 sm:px-6">
         <div className="max-w-xl mx-auto">
           <LotusIcon size={42} className="mx-auto mb-6 text-[#9B2335]" />
-          <h2 className="text-4xl font-semibold tracking-tight mb-4">Your spiritual partner awaits.</h2>
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-4">Your spiritual partner awaits.</h2>
           <p className="text-[#6B5B4F] mb-8">Begin with humility and trust in the Lord&apos;s arrangement.</p>
-          <Link 
-            href="/signup" 
-            className="sacred-button sacred-button-primary inline-flex items-center gap-3 px-10 py-4 rounded-full text-lg font-medium"
+          <Link
+            href="/signup"
+            className="sacred-button sacred-button-primary inline-flex items-center gap-3 px-8 sm:px-10 py-4 rounded-full text-lg font-medium"
           >
             Create Your Profile <ArrowRight />
           </Link>
@@ -162,13 +136,13 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="border-t border-[#E8DFD0] py-10 bg-white/70">
-        <div className="max-w-6xl mx-auto px-6 text-sm flex flex-col md:flex-row gap-y-3 items-center justify-between text-[#6B5B4F]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 text-sm flex flex-col md:flex-row gap-y-3 items-center justify-between text-[#6B5B4F]">
           <div className="flex items-center gap-2">
-            <DevotionalLogo size="sm" /> 
+            <DevotionalLogo size="sm" />
             <span className="text-xs">•</span>
             <span>Jai Srila Prabhupada</span>
           </div>
-          <div className="flex gap-6 text-xs">
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-1 text-xs">
             <span>Privacy &amp; Dignity First</span>
             <span>ISKCON Values</span>
             <span>For sincere devotees only</span>

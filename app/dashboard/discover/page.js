@@ -132,13 +132,13 @@ export default async function DiscoverMatches({ searchParams }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
         <h1 className="text-3xl font-semibold tracking-tight">Discover Matches</h1>
         <Link href="/dashboard" className="text-sm text-[#9B2335] hover:underline">← Back to Overview</Link>
       </div>
 
       {/* Filters */}
-      <form method="GET" className="sacred-card p-6 rounded-2xl mb-6 grid grid-cols-2 md:grid-cols-5 gap-4">
+      <form method="GET" className="sacred-card p-6 rounded-2xl mb-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
         <div>
           <label className="text-sm text-[#6B5B4F] block mb-1">Min Age</label>
           <input type="number" name="minAge" defaultValue={minAge || ''} placeholder="18" className="sacred-input w-full rounded-xl px-3 py-2 text-sm" />
@@ -164,7 +164,7 @@ export default async function DiscoverMatches({ searchParams }) {
           <input type="number" name="minComp" defaultValue={minComp || 0} min="0" max="100" className="sacred-input w-full rounded-xl px-3 py-2 text-sm" />
         </div>
 
-        <div className="md:col-span-5 flex gap-3 mt-2">
+        <div className="sm:col-span-2 md:col-span-5 flex gap-3 mt-2">
           <button type="submit" data-testid="apply-filters" className="sacred-button sacred-button-primary px-6 py-2 rounded-full text-sm">
             Apply Filters
           </button>

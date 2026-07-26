@@ -1,0 +1,361 @@
+====================================================================
+DEVOTEEMATCH — PLATFORM FUNCTIONALITY & USER FLOW
+====================================================================
+
+This document describes what is ACTUALLY implemented in the codebase today (verified against prisma/schema.prisma, lib/*.js, app/**), not aspirational roadmap items. Where something is planned but not built, it is explicitly marked "NOT IMPLEMENTED".
+
+====================================================================
+1. NEW USER SIGN-UP
+====================================================================
+
+Entry point: app/signup/page.js  (server enforcement: lib/auth.js)
+
+Fields collected at signup:
+  - First Name + Surname          -> combined into display name
+  - Email
+  - Password                      (min 8 characters)
+  - Mobile Number                 -> REQUIRED at signup (not deferred to
+                                      profile step). Must be a valid 10-digit
+                                      Indian mobile (starts 6-9). Validated
+                                      both client-side and server-side, and
+                                      is UNIQUE across all accounts.
+  - Gender                        (male / female)
+  - Date of Birth                 -> must be 18+
+  - Location (city/area)          -> required
+  - Primary ISKCON Temple/Center  -> optional
+  - Age-range preference, preferred locations, initiation preference
+                                   -> optional, stored for later matching
+  - Profile Photo                 -> OPTIONAL. Can be skipped entirely and
+                                      added later from the profile page.
+                                      Stored as base64 text in Postgres
+                                      (demo-grade storage; not on S3/R2/CDN).
+
+Server-side safety net (independent of the client form):
+  - A Better Auth "before create" hook re-validates and normalizes the
+    mobile number and rejects duplicates with an error, even if a user
+    bypasses the client-side form validation.
+  - Password hashing and storage is fully delegated to Better Auth.
+
+--------------------------------------------------------------------
+2. EMAIL CONFIRMATION
+--------------------------------------------------------------------
+  
+- On signup, Better Auth automatically sends a verification email
+    (Mailpit in local dev / SMTP / Resend, depending on environment).
+
+- Login is BLOCKED until the email is verified — a server hook refuses to create a session for an unverified account, even if a client somehow calls the login API directly.
+
+- Clicking the emailed link hits /verify-email?token=... which confirms the token with Better Auth, then redirects to /login?verified=1.
+
+- "Resend verification email" is available from the check-email screen.
+
+- The SAME verification pipeline is reused later for email-address changes made from Account Management (see section 7) — the system detects from the token payload whether this is a "new signup" or an "email change" and sends the appropriately worded email.
+
+- On successful verification:
+
+- If the account role is temple_admin -> auto-set to fully verified (temple_admin accounts do not go through temple review).
+
+- Otherwise -> status becomes "verified" (email confirmed, but still pending temple approval) and a "your profile is pending approval" email is sent.
+
+--------------------------------------------------------------------
+3. LOGIN
+--------------------------------------------------------------------
+  - Standard email + password login via Better Auth.
+  - Blocked entirely until email is verified (see above).
+  - Secure, cookie-based session management (Better Auth sessions table).
+  - Password reset ("Forgot password") flow available from the login page,
+    also delegated to Better Auth (reset email -> reset link -> new password).
+
+--------------------------------------------------------------------
+4. PROFILE COMPLETION (after first login)
+--------------------------------------------------------------------
+
+A logged-in, email-verified user can immediately access their own dashboard and fill in their full matrimonial profile, even before temple verification.
+
+There is no single separate "Profile" record — profile data lives on the User account itself, plus a large structured questionnaire.
+
+  Personal:
+    Gender, Date of Birth, Height, Marital Status, Country, City
+
+  Professional:
+    Education, Profession
+
+  Spiritual:
+    ISKCON Affiliation, Temple/Center, Spiritual (initiated) Name,
+    Initiated Yes/No, Year of Diksha, Initiating Guru, Years in
+    Devotional Practice, Daily Sadhana details, Chanting Rounds,
+    Devotional Interests, Bio
+
+  Lifestyle:
+    Vegetarian (default yes), Vegan preference
+
+  Extended Questionnaire (richer form, saved as structured data):
+    - Basic: mother tongue, surname
+    - Contact person: name, email, phone, and a VISIBILITY setting
+      (public vs. temple-admin-only)
+    - Location: country, city, state, pincode
+    - Education history (repeatable): degree, institute, start/end year
+    - Career history (repeatable): employment type, designation,
+      start/end year, working city, annual salary
+    - Physical: height, weight, complexion, disability
+    - Hobbies/lifestyle: music, dance, movies, interests, books, TV,
+      fitness activity, dress style, sports, drinking, smoking, diet
+    - Family: father's name/occupation, mother's name/occupation,
+      brothers, sisters
+    - Social/Astrological: gotra, caste, birth time/date/place,
+      manglik status
+    - Spiritual detail: temple, counsellor name & number, four
+      regulative principles (Y/N), chanting rounds, chanting since,
+      temple attendance (regular/casual/occasional/rarely), spiritual
+      master name, initiation stage (not yet / aspiring / first /
+      second initiation)
+    - Partner preferences: age range, height, weight, marital status,
+      mother tongue, annual income, initiation status, disability
+      status, education level, profession area
+
+  Photos:
+    - One legacy "primary" profile photo field, PLUS a photo gallery
+      (up to 10 photos), each markable as primary and re-orderable.
+    - All photos stored as base64 in Postgres (no external storage yet).
+
+  Verification documents: NOT IMPLEMENTED. There is no document-upload
+  model — verification is done by temple admins reviewing the profile
+  itself, not by uploaded ID documents.
+
+--------------------------------------------------------------------
+5. THE TEMPLE-VERIFICATION GATE — "cannot explore until verified"
+--------------------------------------------------------------------
+
+Verification status progresses:  pending -> verified -> temple_verified
+
+A user must have BOTH:
+  (a) emailVerified = true, AND
+  (b) verificationStatus = "temple_verified"  (approved by a Temple Admin)
+
+...before they can do any of the following:
+  - Browse/discover other profiles
+  - View another user's profile detail page
+  - View or use the Saved Profiles list
+  - Express interest in anyone
+  - Accept/decline a connection request
+  - Send or receive messages
+  - See "Recommended by Temple" suggestions from admins
+
+While pending/verified-but-not-temple-approved, the user CAN still:
+  - Log in and use their own dashboard
+  - Create/edit their own profile and upload photos
+  - Manage their own account settings
+  They will instead see a "Temple Access Required" notice explaining that discovery and interaction unlock once a Temple Admin approves them.
+
+--------------------------------------------------------------------
+6. AFTER TEMPLE VERIFICATION — DISCOVER & INTERACT
+--------------------------------------------------------------------
+Once temple_verified, the user unlocks the full matchmaking experience.
+
+6.1 Discover / Browse
+
+- Shows opposite-gender, Temple-Verified candidates automatically.
+
+- Filters: age range, location (free-text vs. city/location/temple), initiation status (initiated / open to non-initiated / all), and a minimum compatibility score.
+
+- Each candidate card shows a computed compatibility score (see
+    section 9) and, where applicable, a "Recommended by Temple" badge if an admin has specifically suggested that profile to this user.
+
+- Sensitive fields (email, mobile, bio, sadhana details, full preferences) are deliberately EXCLUDED from Discover list/detail queries for privacy until a connection is made — see section 7.4.
+
+- Blocked users (in either direction) never appear in Discover results.
+
+6.2 Expressing Interest
+  - "Show Interest" creates a connection request (status: PENDING).
+  - The receiving user can Accept (-> ACCEPTED, a mutual match, unlocks
+    messaging) or Decline (-> DECLINED).
+  - Blocked pairs cannot send interest to each other.
+  - Rate-limited to prevent spam.
+
+6.3 Saving Profiles
+  - Users can save/bookmark a profile for later without expressing
+    interest, from a "Save" button on Discover cards and profile detail.
+  - A dedicated "Saved Profiles" page lists everything saved.
+  - Un-saving is supported. Profiles that become blocked are
+    automatically excluded from the saved list.
+
+6.4 Messaging (only if enabled)
+  - Unlocked only once a connection is ACCEPTED, both users are
+    temple_verified, and neither party is blocked by the other.
+  - Real-time delivery over Socket.IO (custom Node server, since
+    WebSockets need a raw HTTP server that plain Next.js route handlers
+    can't provide).
+  - Rate-limited to 20 messages per 30 seconds per user.
+  - "if messaging is enabled" is literal: a Temple Admin can disable
+    messaging for a specific user's ENTIRE account (see 8.6). If
+    disabled, that user cannot send messages in ANY conversation, and the message box is shown disabled in the UI with the reason
+    (optionally) surfaced.
+
+6.5 Block & Report other users
+  - Any user can BLOCK another user. Blocking is mutual-effect: once
+    blocked, neither side sees the other in Discover, can message, save, or send interest to each other.
+  - Any user can REPORT another user with a reason (Fake Profile,
+    Inappropriate Content, Harassment, Spam, Other) plus a free-text
+    description. Rate-limited to 5 reports per 24 hours to prevent abuse.
+  - Reports go into a queue for Temple Admin review (see 8.5).
+  - A user's own "Blocked Users" list is manageable from Account
+    Management (unblock available).
+
+--------------------------------------------------------------------
+7. ACCOUNT MANAGEMENT
+--------------------------------------------------------------------
+
+Available from the Account Management page:
+
+  7.1 Change Password
+      - Requires current password, new password (8-128 chars, must
+        differ from current), and confirmation. All other active
+        sessions are revoked on change (forces re-login elsewhere).
+
+  7.2 Change Mobile Number
+      - Validates and normalizes the new number, checks it isn't already used by another account, then updates it directly.
+
+  7.3 Change Email Address
+      - Sends a confirmation email to the NEW address (reusing the same verification pipeline as signup — see section 2). The change only takes effect once the new address is confirmed.
+
+  7.4 Privacy of Email & Mobile Number
+      - Regular users can NEVER see another user's email or mobile
+        number, at any point — not in Discover, not on a profile detail page, not after connecting or messaging. These fields are explicitly excluded from every query a regular user can trigger.
+      - ONLY Temple Admins can see email/mobile — in the admin review queue, the contact-search tool, and the PDF export. Even the admin "Compare Profiles" tool, which internally has access to email, deliberately does not surface it in the comparison table shown to the admin.
+
+  7.5 Blocked Users management (unblock) — see 6.5.
+
+  7.6 Delete Account (self-service)
+      - Requires typed email confirmation, current password, and an
+        explicit confirmation checkbox before permanently deleting the account.
+
+  Note: There is currently no formal "export my data" (GDPR data
+  portability) flow — only account deletion. NOT IMPLEMENTED.
+
+====================================================================
+8. TEMPLE ADMIN PANEL
+====================================================================
+
+Every capability below is restricted to accounts with role = temple_admin,
+and every admin action is written to an audit log (see 8.8).
+
+  8.1 Review & Verify Profiles
+      - Queue of all users grouped by status: pending / verified /
+        temple_verified.
+      - Approve a "verified" (email-confirmed) profile -> temple_verified.
+        Sends the user a "profile approved" email.
+      - Revert a temple_verified profile back to "verified" (unverify).
+      - Search users directly by mobile number or email.
+
+  8.2 Permanently Delete an Account
+      - Irreversibly deletes the user and all dependent data
+        (photos, connections, messages, sessions). An admin cannot
+        delete their own account this way.
+
+  8.3 Enable / Disable Messaging for a User
+      - Per-user toggle (not per-conversation): a Temple Admin can
+        disable messaging for a specific account, with an optional
+        reason recorded. While disabled, that user cannot send messages in any of their conversations (enforced both in the message-send action and in the real-time socket connection).
+      - Can be re-enabled at any time.
+
+  8.4 Compare Profiles
+      - Admin selects 2-4 profiles side-by-side.
+      - Purely READ-ONLY — does not modify any profile, send interest, or otherwise act on the user's behalf.
+      - Shows each profile's key details (personal / spiritual /
+        lifestyle / family / verification) plus the computed pairwise compatibility score between every pair selected, using the same matching algorithm as Discover.
+
+  8.5 Suggest a Profile to a User ("Recommended by Temple")
+      - Admin picks a recipient user and a candidate profile to
+        recommend to them.
+      - Refuses to create a suggestion if a pending/accepted connection already exists between the pair (never bypasses the normal interest flow).
+      - Creates an in-app notification and sends the recipient an email.
+      - The recipient sees a "Recommended by Temple" badge on that
+        profile in Discover; they can dismiss it, and it also
+        auto-clears once/if the pair independently becomes a mutual
+        match.
+
+  8.6 Reported Profiles — Take Action
+      - Dedicated Reports queue (pending + resolved sections).
+      - Admin resolves a report as either "Action Taken" or "Dismissed".
+
+  8.7 Download Profile as PDF
+      - Generates and streams a PDF export of a user's full profile
+        (includes contact fields, since this is admin-only).
+
+  8.8 Interactions Overview
+      - Read-only, paginated, filterable view of all connection requests platform-wide (status, date range, search), plus aggregate stats (totals, pending/accepted/declined counts, activity in the last 7/30 days).
+
+  8.9 Audit Logging
+      - Every admin action above (profile view, approve, unverify,
+        permanent delete, PDF download, resolve report, enable/disable messaging, suggest profile) is logged with actor, target, and timestamp.
+      - CAVEAT: today this is CONSOLE-ONLY logging — there is no
+        persisted, queryable audit-log database table yet. In
+        production this should be shipped to a proper logging service or its own audit_log table.
+
+====================================================================
+9. MATCHMAKING / COMPATIBILITY SCORING
+====================================================================
+
+A transparent 0-100 score is computed between any two opposite-gender users (same-gender pairs always score 0 — this is a heterosexual matrimonial matcher only). Six weighted buckets:
+
+  1. Spiritual Alignment        — 30 pts
+     (chanting rounds, initiation-preference match, temple match,
+      guru/spiritual-master match, years-of-practice similarity)
+  2. Devotional Service         — 10 pts
+     (proxied via temple-attendance frequency for both users)
+  3. Lifestyle & Diet           — 15 pts
+     (vegetarian / vegan alignment)
+  4. Location & Proximity       — 20 pts
+     (exact city match, mutual preferred-location match, same country,
+      or neutral score if no location data at all)
+  5. Life Compatibility         — 15 pts
+     (profession/education vs. the OTHER person's stated partner
+      preferences — this only rewards matching a stated preference,
+      never penalizes a mismatch)
+  6. Age & Bio Affinity         — 10 pts
+     (age-range fit, plus keyword overlap between bios for shared
+      devotional interests like kirtan, seva, japa, prasadam, etc.)
+
+  The profile detail page also shows a short human-readable "why this match" explanation (top 3 contributing reasons), in addition to the raw score used on Discover/Saved cards.
+
+  NOT YET FACTORED into scoring (present as data, but unused by the
+  algorithm beyond the Life Compatibility proxy above): full marriage expectations, family values, future goals, and relocation preference
+  — none of these fields exist anywhere in the app today.
+
+====================================================================
+10. OTHER FEATURES WORTH KNOWING ABOUT
+====================================================================
+
+  - Notifications: an in-app notification bell; today the only
+    notification type is "Recommended by Temple" (profile suggestions from admins). Read/unread state tracked per user.
+
+  - Last Seen / presence: every authenticated request updates a
+    "last seen" timestamp (throttled to once per 15 minutes so it never slows down requests). Shown as "Last Active: Today / Yesterday / a date" badges across Messages, Requests, Discover, Saved, and the Admin review queue.
+
+  - Real-time messaging infrastructure: the app runs a custom Node
+    server (rather than pure Next.js) specifically so Socket.IO can
+    attach to a raw HTTP server for live message delivery.
+
+  - Rate limiting: implemented as simple in-memory counters per
+    user+action (e.g. 20 messages/30s, 5 reports/24h, 30 admin
+    searches/60s). CAVEAT: being in-memory, limits reset on server
+    restart and are NOT shared across multiple server processes/
+    instances — worth revisiting if the app is ever run with multiple Node workers/clusters.
+
+  - Photo storage: all photos (profile + gallery, up to 10 per user)
+    are stored as base64 text directly in Postgres. Explicitly a demo- grade approach; migrating to S3/Cloudflare R2 is a future item.
+
+  - Subscriptions / Premium tiers: NOT IMPLEMENTED anywhere (no
+    payment provider, no Subscription/Payment model, no plan field on the user). Everything premium-related (advanced filters, profile
+ boosts, priority visibility, paid messaging) is future roadmap only.
+
+  - GDPR-style data export: NOT IMPLEMENTED (only account deletion
+    exists today).
+
+  - Verification via uploaded ID documents: NOT IMPLEMENTED
+    (verification today is admin review of the profile itself, not
+    document upload).
+
+====================================================================
+END OF DOCUMENT
+====================================================================

@@ -23,6 +23,12 @@ export const metadata = {
   },
 };
 
+/** @type {import("next").Viewport} */
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${playfair.variable} ${inter.variable} h-full antialiased`}>

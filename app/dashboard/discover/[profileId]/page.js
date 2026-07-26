@@ -219,7 +219,7 @@ export default async function DiscoverProfilePage({ params }) {
 
   return (
     <div>
-      <div className="flex items-start justify-between gap-4 mb-6">
+      <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 mb-6">
         <div>
           <div className="text-xs uppercase tracking-[2px] text-[#9B2335] mb-2">Discover Matches</div>
           {isSuggested && <TempleRecommendationBadge className="inline-flex items-center gap-1 rounded-full border border-[#C9A961]/40 bg-[#FFF7E6] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[1.2px] text-[#9B2335] mb-2" />}

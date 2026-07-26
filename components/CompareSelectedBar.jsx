@@ -12,7 +12,7 @@ export default function CompareSelectedBar() {
   const href = `/dashboard/admin/compare?ids=${selectedIds.map(encodeURIComponent).join(",")}`;
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 sacred-card px-6 py-4 rounded-full shadow-lg flex items-center gap-4">
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 sacred-card w-[calc(100vw-2rem)] max-w-md sm:w-auto sm:max-w-none px-6 py-4 rounded-2xl sm:rounded-full shadow-lg flex flex-wrap items-center justify-center gap-3 sm:gap-4">
       <span className="text-sm font-medium">
         {selectedIds.length} profile{selectedIds.length > 1 ? "s" : ""} selected
       </span>

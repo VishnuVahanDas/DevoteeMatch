@@ -202,10 +202,10 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDF8F0] py-12 px-6">
+    <div className="min-h-screen bg-[#FDF8F0] py-12 px-4 sm:px-6">
       <div className="max-w-3xl mx-auto">
         {/* Header */}
-        <div className="flex items-center justify-between mb-10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-10">
           <Link href="/">
             <DevotionalLogo />
           </Link>
@@ -296,7 +296,7 @@ export default function SignupPage() {
             <p className="text-sm text-[#6B5B4F] mb-6">A clear, respectful photo helps build trust. Stored as base64 for the demo.</p>
 
             {photoPreview ? (
-              <div className="flex items-start gap-6">
+              <div className="flex flex-col sm:flex-row items-start gap-6">
                 <div className="w-32 h-32 rounded-2xl overflow-hidden border border-[#E8DFD0] flex-shrink-0">
                   <img src={photoPreview} alt="Profile preview" className="object-cover w-full h-full" />
                 </div>
@@ -322,8 +322,8 @@ export default function SignupPage() {
             )}
           </section>
 
-          <div className="flex items-center justify-between pt-4">
-            <Link href="/" className="flex items-center gap-2 text-sm text-[#6B5B4F] hover:text-[#3F2A1E]">
+          <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-4">
+            <Link href="/" className="flex items-center justify-center sm:justify-start gap-2 text-sm text-[#6B5B4F] hover:text-[#3F2A1E]">
               <ArrowLeft size={16} /> Back to home
             </Link>
 

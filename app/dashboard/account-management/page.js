@@ -44,7 +44,7 @@ export default async function AccountManagementPage({ searchParams }) {
 
   return (
     <div>
-      <div className="flex justify-between mb-6 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-6">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Account Management</h1>
           <p className="mt-2 text-sm text-[#6B5B4F]">

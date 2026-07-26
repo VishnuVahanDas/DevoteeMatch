@@ -97,6 +97,11 @@ export default async function Messages({ searchParams }) {
     ? (selectedConnection.sender.id === userId ? selectedConnection.receiver : selectedConnection.sender)
     : null;
 
+  // On mobile only one pane shows at a time: the conversation list, or (once a
+  // connection is picked via ?connectionId=) the thread. Both panes stay visible
+  // side-by-side from md upward, same as before.
+  const showListOnMobile = !selectedConnectionId;
+
   return (
     <div className="h-[calc(100vh-120px)] flex flex-col">
       <div className="flex justify-between mb-4">
@@ -105,9 +110,9 @@ export default async function Messages({ searchParams }) {
       </div>
 
       <div className="flex-1 flex border border-[#E8DFD0] rounded-2xl overflow-hidden bg-white">
-        <div className="w-72 border-r border-[#E8DFD0] overflow-y-auto">
+        <div className={`w-full md:w-72 border-r border-[#E8DFD0] overflow-y-auto ${showListOnMobile ? 'block' : 'hidden md:block'}`}>
           <div className="p-4 border-b border-[#E8DFD0] font-medium text-sm">Your Sacred Connections</div>
-          
+
           {connections.length > 0 ? (
             connections.map((conn) => {
               const other = conn.sender.id === userId ? conn.receiver : conn.sender;
@@ -138,13 +143,22 @@ export default async function Messages({ searchParams }) {
           )}
         </div>
 
-        <div className="flex-1 flex flex-col">
+        <div className={`flex-1 flex-col min-w-0 ${showListOnMobile ? 'hidden md:flex' : 'flex'}`}>
           {selectedConnection && otherUser ? (
             <>
-              <div className="p-4 border-b border-[#E8DFD0] flex items-center justify-between">
-                <div>
-                  <div className="font-medium">Conversation with {otherUser.name}</div>
-                  <LastSeenBadge date={otherUser.lastSeen} className="text-xs text-[#6B5B4F]/70" />
+              <div className="p-4 border-b border-[#E8DFD0] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Link
+                    href="/dashboard/messages"
+                    className="md:hidden shrink-0 text-sm text-[#9B2335] hover:underline"
+                    aria-label="Back to conversations"
+                  >
+                    ← Back
+                  </Link>
+                  <div className="min-w-0">
+                    <div className="font-medium truncate">Conversation with {otherUser.name}</div>
+                    <LastSeenBadge date={otherUser.lastSeen} className="text-xs text-[#6B5B4F]/70" />
+                  </div>
                 </div>
                 <ViewProfileLink userId={otherUser.id} />
               </div>
@@ -158,7 +172,7 @@ export default async function Messages({ searchParams }) {
               <MessageInput connectionId={selectedConnection.id} messagingDisabled={currentUser.messagingDisabled} />
             </>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-[#6B5B4F]">
+            <div className="flex-1 flex items-center justify-center text-[#6B5B4F] text-center px-4">
               Select a connection from the sidebar to start chatting.
             </div>
           )}
