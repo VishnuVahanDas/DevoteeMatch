@@ -63,9 +63,6 @@ export default async function DiscoverMatches({ searchParams }) {
 
   // Get search params for filters
   const params = await searchParams;
-  const locationSearch = params.location || '';
-  const initiatedFilter = params.initiated || 'all'; // all, initiated, open
-  const minComp = params.minComp ? parseInt(params.minComp) : 0;
   const view = !isTempleAdmin && (params.view === 'hidden' || params.view === 'saved') ? params.view : 'matches';
 
   // Blocked relationships are hidden in both directions: if A blocked B, neither sees the other.
@@ -185,17 +182,7 @@ export default async function DiscoverMatches({ searchParams }) {
     })
     .filter(({ match, filterResult }) => {
       if (filterResult.excluded) return false;
-
-      if (locationSearch) {
-        const loc = (match.city || match.location || match.temple || '').toLowerCase();
-        if (!loc.includes(locationSearch.toLowerCase())) return false;
-      }
-
-      if (initiatedFilter === 'initiated' && !match.isInitiated) return false;
-      if (initiatedFilter === 'open' && match.isInitiated) return false;
-
-      if (match.compatibility < minComp) return false;
-
+      if (!isTempleAdmin && match.compatibility < partnerFilters.minCompatibility) return false;
       return true;
     })
     // More "Preferred" matches first, then by compatibility.
@@ -229,8 +216,8 @@ export default async function DiscoverMatches({ searchParams }) {
               <div className="font-medium">Partner preferences</div>
               <div className="text-xs text-[#6B5B4F]">
                 {activeFilterCount > 0
-                  ? `${activeFilterCount} active · age, height, marital status, diet, mother tongue, education, community, gotra`
-                  : 'None set · age, height, marital status, diet, mother tongue, education, community, gotra'}
+                  ? `${activeFilterCount} active · age, height, marital status, diet, initiation, compatibility and more`
+                  : 'None set · age, height, marital status, diet, initiation, compatibility and more'}
               </div>
             </div>
             <span className="text-sm text-[#9B2335] whitespace-nowrap">
@@ -239,9 +226,6 @@ export default async function DiscoverMatches({ searchParams }) {
             </span>
           </summary>
           <form action={savePartnerFilters} className="px-5 pb-5 sm:px-6 sm:pb-6">
-            <input type="hidden" name="return_location" value={locationSearch} />
-            <input type="hidden" name="return_initiated" value={initiatedFilter} />
-            <input type="hidden" name="return_minComp" value={minComp ? String(minComp) : ''} />
             <PartnerFilterFields
               filters={partnerFilters}
               viewerHasGotra={Boolean(getFilterableAttributes(currentUser).gotra)}
@@ -255,35 +239,6 @@ export default async function DiscoverMatches({ searchParams }) {
           </form>
         </details>
       ) : null}
-
-      {/* Quick filters (not saved) */}
-      <form method="GET" className="sacred-card p-5 sm:p-6 rounded-2xl mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-          <label className="text-sm text-[#6B5B4F] block mb-1">Location / Temple</label>
-          <input type="text" name="location" defaultValue={locationSearch} placeholder="Vrindavan, Mumbai..." className="sacred-input w-full rounded-xl px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label className="text-sm text-[#6B5B4F] block mb-1">Initiation Status</label>
-          <select name="initiated" defaultValue={initiatedFilter} className="sacred-input w-full rounded-xl px-3 py-2 text-sm">
-            <option value="all">All</option>
-            <option value="initiated">Only Initiated</option>
-            <option value="open">Open to Non-Initiated</option>
-          </select>
-        </div>
-        <div>
-          <label className="text-sm text-[#6B5B4F] block mb-1">Min Compatibility %</label>
-          <input type="number" name="minComp" defaultValue={minComp || 0} min="0" max="100" className="sacred-input w-full rounded-xl px-3 py-2 text-sm" />
-        </div>
-
-        <div className="sm:col-span-3 flex gap-3">
-          <button type="submit" data-testid="apply-filters" className="sacred-button sacred-button-primary px-6 py-2 rounded-full text-sm">
-            Apply Filters
-          </button>
-          <Link href="/dashboard/discover" className="px-6 py-2 text-sm border border-[#E8DFD0] rounded-full hover:bg-[#FDF8F0]">
-            Clear
-          </Link>
-        </div>
-      </form>
 
       <div className="mb-4 text-sm text-[#6B5B4F]">
         Showing {filtered.length} spiritually compatible devotees
@@ -309,7 +264,7 @@ export default async function DiscoverMatches({ searchParams }) {
         </div>
       ) : (
         <div className="sacred-card p-8 rounded-2xl text-center">
-          <p className="text-[#6B5B4F]">No matches found with current filters. Try switching some partner preferences from &ldquo;Must match&rdquo; to &ldquo;Preferred&rdquo;, or broadening the quick filters.</p>
+          <p className="text-[#6B5B4F]">No matches found with current filters. Try switching some partner preferences from &ldquo;Must match&rdquo; to &ldquo;Preferred&rdquo;, or lowering the minimum compatibility.</p>
         </div>
       )}
     </div>

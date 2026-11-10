@@ -10,6 +10,8 @@ import {
   PARTNER_MARITAL_STATUS_OPTIONS,
   DIET_OPTIONS,
   MOTHER_TONGUE_OPTIONS,
+  INITIATION_OPTIONS,
+  MIN_COMPATIBILITY_OPTIONS,
 } from "@/lib/partner-filters";
 
 function PriorityPicker({ name, value }) {
@@ -132,6 +134,25 @@ export default function PartnerFilterFields({ filters, viewerHasGotra = false })
       <FilterRow title="Diet" priorityName="pf_diet_priority" priority={f.diet.priority}>
         <ChipCheckboxes name="pf_diet" options={DIET_OPTIONS} selected={f.diet.values} />
       </FilterRow>
+
+      <FilterRow title="Initiation status" priorityName="pf_initiation_priority" priority={f.initiation.priority}>
+        <ChipCheckboxes name="pf_initiation" options={INITIATION_OPTIONS} selected={f.initiation.values} />
+      </FilterRow>
+
+      <div className="rounded-2xl border border-[#E8DFD0] bg-[#FFFDF8] p-4">
+        <label htmlFor="pf_min_compat" className="block text-sm font-medium">Minimum compatibility</label>
+        <div className="text-xs text-[#6B5B4F] mb-3">Hide profiles below this compatibility score.</div>
+        <select
+          id="pf_min_compat"
+          name="pf_min_compat"
+          defaultValue={String(f.minCompatibility || 0)}
+          className="sacred-input w-full rounded-xl px-3 py-2 text-sm"
+        >
+          {MIN_COMPATIBILITY_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value}>{o.label}</option>
+          ))}
+        </select>
+      </div>
 
       <FilterRow title="Mother tongue" priorityName="pf_tongue_priority" priority={f.motherTongue.priority}>
         <ChipCheckboxes name="pf_tongue" options={MOTHER_TONGUE_OPTIONS} selected={f.motherTongue.values} />

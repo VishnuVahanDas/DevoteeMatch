@@ -65,14 +65,6 @@ const INITIATION_OPTIONS = [
   { value: 'second', label: 'Second initiation' },
 ];
 
-const PARTNER_INITIATION_OPTIONS = [
-  { value: 'any', label: 'Any' },
-  { value: 'not_yet', label: 'Not yet' },
-  { value: 'aspiring', label: 'Aspiring' },
-  { value: 'first', label: 'First initiation' },
-  { value: 'second', label: 'Second initiation' },
-];
-
 const EMPLOYMENT_OPTIONS = [
   { value: 'salaried', label: 'Salaried' },
   { value: 'self_employed', label: 'Self employed' },
@@ -485,7 +477,6 @@ export default async function MyProfile({ searchParams }) {
             <PartnerFilterFields filters={partnerFilters} viewerHasGotra={viewerHasGotra} />
           </div>
           <div className="grid md:grid-cols-2 gap-6">
-            <SelectField label="Initiation Status" name="preferredInitiationStatus" defaultValue={partnerPreferences.initiationStatus || ''} options={PARTNER_INITIATION_OPTIONS} />
             <Field label="Weight" name="preferredWeight" defaultValue={partnerPreferences.weight || ''} placeholder="55 kg - 70 kg" />
             <Field label="Annual Income" name="preferredAnnualIncome" defaultValue={partnerPreferences.annualIncome || ''} placeholder="Any / range / amount" />
             <Field label="Disability Status" name="preferredDisabilityStatus" defaultValue={partnerPreferences.disabilityStatus || ''} placeholder="Any / not preferred / open" />
