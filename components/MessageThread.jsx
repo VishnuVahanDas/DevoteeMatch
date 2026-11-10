@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
+import SeenTicks from '@/components/SeenTicks';
 
 export default function MessageThread({ initialMessages, connectionId, currentUserId }) {
   const [messages, setMessages] = useState(initialMessages);
@@ -16,6 +17,11 @@ export default function MessageThread({ initialMessages, connectionId, currentUs
   }, [messages]);
 
   const connectionIdRef = useRef(connectionId);
+  const currentUserIdRef = useRef(currentUserId);
+
+  useEffect(() => {
+    currentUserIdRef.current = currentUserId;
+  }, [currentUserId]);
 
   useEffect(() => {
     connectionIdRef.current = connectionId;
@@ -41,13 +47,35 @@ export default function MessageThread({ initialMessages, connectionId, currentUs
       }
     };
 
+    // Tell the server we've seen the thread — only while the tab is actually visible,
+    // so a background tab doesn't flip the other person's ticks to "seen".
+    const markSeen = () => {
+      if (connectionIdRef.current && document.visibilityState === 'visible') {
+        socketInstance.emit('mark-seen', connectionIdRef.current);
+      }
+    };
+
     socketInstance.on('new-message', (newMessage) => {
       setMessages((prev) => {
         // Avoid duplicates
         if (prev.some((m) => m.id === newMessage.id)) return prev;
         return [...prev, newMessage];
       });
+      if (newMessage.senderId !== currentUserIdRef.current) markSeen();
     });
+
+    // Catches anything that arrived between the page render and the socket joining.
+    socketInstance.on('room-joined', markSeen);
+
+    socketInstance.on('messages-seen', ({ connectionId: seenConnId, readerId, seenAt }) => {
+      if (seenConnId !== connectionIdRef.current) return;
+      setMessages((prev) =>
+        prev.map((m) => (m.senderId !== readerId && !m.seenAt ? { ...m, seenAt } : m))
+      );
+    });
+
+    const onVisibilityChange = () => markSeen();
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     // The server authenticates asynchronously after the transport connects, so wait
     // for its explicit "authenticated" signal before joining — emitting "join-room"
@@ -77,12 +105,15 @@ export default function MessageThread({ initialMessages, connectionId, currentUs
     const socketRef = { current: socketInstance };
 
     return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       const currentConnId = connectionIdRef.current;
       if (currentConnId) {
         socketRef.current.emit('leave-room', currentConnId);
       }
       socketRef.current.disconnect();
       socketRef.current.off('new-message');
+      socketRef.current.off('room-joined');
+      socketRef.current.off('messages-seen');
       socketRef.current.off('connect');
       socketRef.current.off('disconnect');
       socketRef.current.off('connect_error');
@@ -104,8 +135,13 @@ export default function MessageThread({ initialMessages, connectionId, currentUs
             <div key={msg.id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[70%] rounded-2xl px-4 py-2 text-sm ${isMine ? 'bg-[#9B2335] text-white' : 'bg-white border border-[#E8DFD0]'}`}>
                 <div>{msg.content}</div>
-                <div className="text-[10px] opacity-60 mt-1 text-right">
-                  {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                <div className="mt-1 flex items-center justify-end gap-1 text-[10px]">
+                  <span className="opacity-60">
+                    {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                  {isMine && (
+                    <SeenTicks seen={Boolean(msg.seenAt)} className={msg.seenAt ? 'text-sky-300' : 'text-white/60'} />
+                  )}
                 </div>
               </div>
             </div>

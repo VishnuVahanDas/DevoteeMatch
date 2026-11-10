@@ -248,6 +248,10 @@ model Message {
   sender       User       @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
   content      String     @db.Text
   createdAt    DateTime   @default(now())
+  // Set when the recipient has viewed the message (drives the ✓ / ✓✓ indicator).
+  seenAt       DateTime?
+
+  @@index([connectionId, senderId, seenAt])
 }
 
 // Better Auth required models

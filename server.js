@@ -39,7 +39,17 @@ const io = new Server(httpServer, {
 setIO(io);
 attachSocketHandlers(io, { baseURL });
 
-httpServer.on("request", (req, res) => handle(req, res));
+// Socket.IO only intercepts requests for listeners that existed when it attached, so
+// this listener (added afterwards) also fires for Socket.IO's own polling requests.
+// Letting Next handle those too makes it write a second response to a request
+// Socket.IO already answered → ERR_HTTP_HEADERS_SENT and broken socket transports.
+const SOCKET_PATH = "/api/socket/io";
+httpServer.on("request", (req, res) => {
+  if (req.url === SOCKET_PATH || req.url?.startsWith(`${SOCKET_PATH}/`) || req.url?.startsWith(`${SOCKET_PATH}?`)) {
+    return;
+  }
+  handle(req, res);
+});
 
 app.prepare().then(() => {
   httpServer.listen(port, () => {

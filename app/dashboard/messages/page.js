@@ -8,6 +8,8 @@ import { canAccessMatchmaking, getMatchmakingAccessState } from "@/lib/verificat
 import TempleAccessNotice from "@/components/TempleAccessNotice";
 import ViewProfileLink from "@/components/ViewProfileLink";
 import LastSeenBadge from "@/components/LastSeenBadge";
+import SeenTicks from "@/components/SeenTicks";
+import { markConversationSeen } from "@/lib/socket";
 
 export const dynamic = 'force-dynamic';
 
@@ -85,10 +87,19 @@ export default async function Messages({ searchParams }) {
     });
 
     if (selectedConnection) {
+      // Opening the thread means the user has seen everything the other person sent.
+      // Membership was verified by the findFirst above. Failure here must never block
+      // the conversation from loading, so it's best-effort.
+      try {
+        await markConversationSeen(selectedConnectionId, userId);
+      } catch (err) {
+        console.error('markConversationSeen error', err);
+      }
+
       messages = await prisma.message.findMany({
         where: { connectionId: selectedConnectionId },
         orderBy: { createdAt: 'asc' },
-        select: { id: true, connectionId: true, senderId: true, content: true, createdAt: true },
+        select: { id: true, connectionId: true, senderId: true, content: true, createdAt: true, seenAt: true },
       });
     }
   }
@@ -127,8 +138,11 @@ export default async function Messages({ searchParams }) {
                   <Link href={`/dashboard/messages?connectionId=${conn.id}`} className="block">
                     <div className="font-medium">{other.name}</div>
                     <LastSeenBadge date={other.lastSeen} className="text-xs text-[#6B5B4F]/70 block" />
-                    <div className="text-xs text-[#6B5B4F] truncate">
-                      {lastMsg ? lastMsg.content : 'No messages yet'}
+                    <div className="text-xs text-[#6B5B4F] truncate flex items-center gap-1">
+                      {lastMsg && lastMsg.senderId === userId && (
+                        <SeenTicks seen={Boolean(lastMsg.seenAt)} className={`shrink-0 ${lastMsg.seenAt ? 'text-sky-600' : 'text-[#6B5B4F]/60'}`} />
+                      )}
+                      <span className="truncate">{lastMsg ? lastMsg.content : 'No messages yet'}</span>
                     </div>
                   </Link>
                   <ViewProfileLink userId={other.id} className="inline-block mt-1 text-xs text-[#9B2335] hover:underline" />
