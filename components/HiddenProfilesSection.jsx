@@ -94,7 +94,7 @@ export default function HiddenProfilesSection({ initialHiddenProfiles = [], unhi
       <p className="mb-4 text-sm text-[#6B5B4F]">
         These profiles are hidden from your Discover list only. They are not notified. Unhide to see them again.
       </p>
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-6">
         {hiddenProfiles.map((entry) => (
           <HiddenProfileCard
             key={entry.hiddenRecordId}

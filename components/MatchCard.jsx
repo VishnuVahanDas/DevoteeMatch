@@ -105,13 +105,26 @@ export default function MatchCard({
         )}
         <div className="flex-1 min-w-0">
           {isSuggested && <TempleRecommendationBadge className="inline-flex items-center gap-1 rounded-full border border-[#C9A961]/40 bg-[#FFF7E6] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[1.2px] text-[#9B2335] mb-1" />}
-          <div className="font-medium text-lg truncate">{match.name}</div>
+          <div className="font-medium text-lg leading-snug break-words">{match.name}</div>
           <div className="text-sm text-[#6B5B4F]">{age} • {match.city || match.location || 'Location not set'}</div>
           {match.temple && <div className="text-xs text-[#9B2335] mt-0.5">{match.temple}</div>}
           <LastSeenBadge date={match.lastSeen} className="text-xs text-[#6B5B4F]/70 mt-0.5 block" />
         </div>
-        <div className="flex flex-col items-end gap-2">
-          <div className="flex gap-1.5">
+        <div className="text-right flex-shrink-0">
+            <div className="match-score text-3xl font-semibold tabular-nums tracking-[-1px]">{compatibility}</div>
+            <div className="text-[10px] text-[#6B5B4F] -mt-1">compat</div>
+        </div>
+      </div>
+
+      <div className="flex items-start justify-between gap-2 mb-4">
+        <div className="flex flex-wrap gap-1 min-w-0">
+          {badges.slice(0, 3).map((badge, i) => (
+            <span key={i} className="text-xs px-2 py-0.5 bg-[#FDF8F0] border border-[#E8DFD0] rounded-full text-[#6B5B4F] max-w-full truncate">
+              {badge}
+            </span>
+          ))}
+        </div>
+        <div className="flex gap-1.5 flex-shrink-0">
           {!isTempleAdmin && saveProfileAction && unsaveProfileAction ? (
             <SaveProfileButton
               profileId={match.id}
@@ -132,23 +145,8 @@ export default function MatchCard({
               <EyeOff size={16} />
             </button>
           ) : null}
-          </div>
-          <div className="text-right">
-            <div className="match-score text-3xl font-semibold tabular-nums tracking-[-1px]">{compatibility}</div>
-            <div className="text-[10px] text-[#6B5B4F] -mt-1">compat</div>
-          </div>
         </div>
       </div>
-
-      {badges.length > 0 && (
-        <div className="flex flex-wrap gap-1 mb-4">
-          {badges.slice(0, 3).map((badge, i) => (
-            <span key={i} className="text-xs px-2 py-0.5 bg-[#FDF8F0] border border-[#E8DFD0] rounded-full text-[#6B5B4F]">
-              {badge}
-            </span>
-          ))}
-        </div>
-      )}
 
       <div className="mt-auto flex gap-2">
         <Link 

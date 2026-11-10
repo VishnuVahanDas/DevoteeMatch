@@ -204,7 +204,7 @@ export default async function DiscoverMatches({ searchParams }) {
       </div>
 
       {filtered.length > 0 ? (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-6">
           {filtered.map((match) => (
             <MatchCard
               key={match.id}
