@@ -1212,6 +1212,72 @@
       "filename": "lib/actions.js",
       "exportedName": "acceptConnection"
     },
+    "40dddda6fd724da9edf758395e323a9638f00af46b": {
+      "workers": {
+        "app/dashboard/account-management/page": {
+          "moduleId": 61322,
+          "async": true,
+          "exportedName": "deleteMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/admin/compare/page": {
+          "moduleId": 58305,
+          "async": true,
+          "exportedName": "deleteMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/admin/interactions/page": {
+          "moduleId": 75058,
+          "async": true,
+          "exportedName": "deleteMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/admin/page": {
+          "moduleId": 7518,
+          "async": true,
+          "exportedName": "deleteMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/discover/[profileId]/page": {
+          "moduleId": 12212,
+          "async": true,
+          "exportedName": "deleteMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/discover/page": {
+          "moduleId": 51624,
+          "async": true,
+          "exportedName": "deleteMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/messages/page": {
+          "moduleId": 29502,
+          "async": true,
+          "exportedName": "deleteMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/profile/page": {
+          "moduleId": 76294,
+          "async": true,
+          "exportedName": "deleteMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/requests/page": {
+          "moduleId": 891,
+          "async": true,
+          "exportedName": "deleteMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 6257,
+          "async": true,
+          "exportedName": "deleteMessage",
+          "filename": "lib/actions.js"
+        }
+      },
+      "filename": "lib/actions.js",
+      "exportedName": "deleteMessage"
+    },
     "40f287fdb404dc48c050bae6d2dd8f99d8734c79f3": {
       "workers": {
         "app/dashboard/account-management/page": {
@@ -1271,6 +1337,72 @@
       },
       "filename": "lib/actions.js",
       "exportedName": "getInteractionOverview"
+    },
+    "60430d3feae2a1cd1a61766d6036739b1020a0ad7b": {
+      "workers": {
+        "app/dashboard/account-management/page": {
+          "moduleId": 61322,
+          "async": true,
+          "exportedName": "editMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/admin/compare/page": {
+          "moduleId": 58305,
+          "async": true,
+          "exportedName": "editMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/admin/interactions/page": {
+          "moduleId": 75058,
+          "async": true,
+          "exportedName": "editMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/admin/page": {
+          "moduleId": 7518,
+          "async": true,
+          "exportedName": "editMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/discover/[profileId]/page": {
+          "moduleId": 12212,
+          "async": true,
+          "exportedName": "editMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/discover/page": {
+          "moduleId": 51624,
+          "async": true,
+          "exportedName": "editMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/messages/page": {
+          "moduleId": 29502,
+          "async": true,
+          "exportedName": "editMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/profile/page": {
+          "moduleId": 76294,
+          "async": true,
+          "exportedName": "editMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/requests/page": {
+          "moduleId": 891,
+          "async": true,
+          "exportedName": "editMessage",
+          "filename": "lib/actions.js"
+        },
+        "app/dashboard/saved/page": {
+          "moduleId": 6257,
+          "async": true,
+          "exportedName": "editMessage",
+          "filename": "lib/actions.js"
+        }
+      },
+      "filename": "lib/actions.js",
+      "exportedName": "editMessage"
     },
     "607866d1587c854cff06ac1b863b16eba31f48926a": {
       "workers": {

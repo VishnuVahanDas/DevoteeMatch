@@ -47,6 +47,30 @@
       },
       "exportedName": "sendMessage",
       "filename": "lib/actions.js"
+    },
+    "60430d3feae2a1cd1a61766d6036739b1020a0ad7b": {
+      "workers": {
+        "app/dashboard/messages/page": {
+          "moduleId": 29502,
+          "async": true,
+          "exportedName": "editMessage",
+          "filename": "lib/actions.js"
+        }
+      },
+      "exportedName": "editMessage",
+      "filename": "lib/actions.js"
+    },
+    "40dddda6fd724da9edf758395e323a9638f00af46b": {
+      "workers": {
+        "app/dashboard/messages/page": {
+          "moduleId": 29502,
+          "async": true,
+          "exportedName": "deleteMessage",
+          "filename": "lib/actions.js"
+        }
+      },
+      "exportedName": "deleteMessage",
+      "filename": "lib/actions.js"
     }
   },
   "edge": {}

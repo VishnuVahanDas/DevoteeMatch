@@ -17,14 +17,14 @@
   },
   {
     "route": "/dashboard/messages",
-    "firstLoadUncompressedJsBytes": 648650,
+    "firstLoadUncompressedJsBytes": 654294,
     "firstLoadChunkPaths": [
       ".next/static/chunks/2qmlkry1vgve9.js",
       ".next/static/chunks/14mrh2-p_w84d.js",
       ".next/static/chunks/1o8z0o4vec2-p.js",
       ".next/static/chunks/2lp4cxsokdeoi.js",
       ".next/static/chunks/2mgia2vg5ywad.js",
-      ".next/static/chunks/44wi5kmclwsz4.js",
+      ".next/static/chunks/25m13yzh31ako.js",
       ".next/static/chunks/2ermjfg3ds2ox.js",
       ".next/static/chunks/1t2-8baglfrj1.js",
       ".next/static/chunks/2hw3miau11gka.js",

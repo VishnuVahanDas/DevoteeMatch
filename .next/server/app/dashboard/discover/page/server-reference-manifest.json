@@ -228,6 +228,18 @@
       "exportedName": "acceptConnection",
       "filename": "lib/actions.js"
     },
+    "40dddda6fd724da9edf758395e323a9638f00af46b": {
+      "workers": {
+        "app/dashboard/discover/page": {
+          "moduleId": 51624,
+          "async": true,
+          "exportedName": "deleteMessage",
+          "filename": "lib/actions.js"
+        }
+      },
+      "exportedName": "deleteMessage",
+      "filename": "lib/actions.js"
+    },
     "40f287fdb404dc48c050bae6d2dd8f99d8734c79f3": {
       "workers": {
         "app/dashboard/discover/page": {
@@ -238,6 +250,18 @@
         }
       },
       "exportedName": "getInteractionOverview",
+      "filename": "lib/actions.js"
+    },
+    "60430d3feae2a1cd1a61766d6036739b1020a0ad7b": {
+      "workers": {
+        "app/dashboard/discover/page": {
+          "moduleId": 51624,
+          "async": true,
+          "exportedName": "editMessage",
+          "filename": "lib/actions.js"
+        }
+      },
+      "exportedName": "editMessage",
       "filename": "lib/actions.js"
     },
     "607866d1587c854cff06ac1b863b16eba31f48926a": {

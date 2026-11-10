@@ -22,6 +22,6 @@ R.c("server/chunks/ssr/node_modules_next_1z90s9h._.js")
 R.c("server/chunks/ssr/node_modules_@better-auth_core_dist_0ig_8-k._.js")
 R.c("server/chunks/ssr/_next-internal_server_app_dashboard_account-management_page_actions_0vrhm6j.js")
 R.c("server/chunks/ssr/lib_1n_hvz5._.js")
-R.c("server/chunks/ssr/lib_144czeg._.js")
+R.c("server/chunks/ssr/lib_0xxd5jw._.js")
 R.m(54224)
 module.exports=R.m(54224).exports

@@ -10,6 +10,7 @@ import ViewProfileLink from "@/components/ViewProfileLink";
 import LastSeenBadge from "@/components/LastSeenBadge";
 import SeenTicks from "@/components/SeenTicks";
 import { markConversationSeen } from "@/lib/socket";
+import { toClientMessage } from "@/lib/message-format";
 
 export const dynamic = 'force-dynamic';
 
@@ -96,11 +97,15 @@ export default async function Messages({ searchParams }) {
         console.error('markConversationSeen error', err);
       }
 
-      messages = await prisma.message.findMany({
+      const rows = await prisma.message.findMany({
         where: { connectionId: selectedConnectionId },
         orderBy: { createdAt: 'asc' },
-        select: { id: true, connectionId: true, senderId: true, content: true, createdAt: true, seenAt: true },
+        select: {
+          id: true, connectionId: true, senderId: true, content: true, createdAt: true,
+          seenAt: true, editedAt: true, deletedAt: true,
+        },
       });
+      messages = rows.map(toClientMessage);
     }
   }
 
@@ -139,10 +144,12 @@ export default async function Messages({ searchParams }) {
                     <div className="font-medium">{other.name}</div>
                     <LastSeenBadge date={other.lastSeen} className="text-xs text-[#6B5B4F]/70 block" />
                     <div className="text-xs text-[#6B5B4F] truncate flex items-center gap-1">
-                      {lastMsg && lastMsg.senderId === userId && (
+                      {lastMsg && lastMsg.senderId === userId && !lastMsg.deletedAt && (
                         <SeenTicks seen={Boolean(lastMsg.seenAt)} className={`shrink-0 ${lastMsg.seenAt ? 'text-sky-600' : 'text-[#6B5B4F]/60'}`} />
                       )}
-                      <span className="truncate">{lastMsg ? lastMsg.content : 'No messages yet'}</span>
+                      <span className={`truncate ${lastMsg?.deletedAt ? 'italic' : ''}`}>
+                        {!lastMsg ? 'No messages yet' : lastMsg.deletedAt ? 'Message deleted' : lastMsg.content}
+                      </span>
                     </div>
                   </Link>
                   <ViewProfileLink userId={other.id} className="inline-block mt-1 text-xs text-[#9B2335] hover:underline" />

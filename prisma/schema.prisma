@@ -250,6 +250,10 @@ model Message {
   createdAt    DateTime   @default(now())
   // Set when the recipient has viewed the message (drives the ✓ / ✓✓ indicator).
   seenAt       DateTime?
+  // Sender edited the text (only allowed shortly after sending).
+  editedAt     DateTime?
+  // Soft delete: content is kept for moderation/reports but never sent to clients.
+  deletedAt    DateTime?
 
   @@index([connectionId, senderId, seenAt])
 }
