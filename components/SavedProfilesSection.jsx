@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Bookmark, BookmarkX } from 'lucide-react';
 import LastSeenBadge from '@/components/LastSeenBadge';
@@ -130,9 +131,12 @@ export default function SavedProfilesSection({
   expressInterestAction,
 }) {
   const [savedProfiles, setSavedProfiles] = useState(initialSavedProfiles);
+  const router = useRouter();
 
   const handleUnsaved = (profileId) => {
     setSavedProfiles((prev) => prev.filter((entry) => entry.profile.id !== profileId));
+    // Refresh server data so tab counts (e.g. on Discover) stay accurate.
+    router.refresh();
   };
 
   if (savedProfiles.length === 0) {
@@ -145,7 +149,7 @@ export default function SavedProfilesSection({
   }
 
   return (
-    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-6">
       {savedProfiles.map((entry) => (
         <SavedProfileCard
           key={entry.savedRecordId}

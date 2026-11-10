@@ -12,6 +12,8 @@ import { getSuggestedProfileIdSet } from "@/lib/suggestion-actions";
 import { hideProfile, unhideProfile, getHiddenProfiles, getHiddenProfileIdSet } from "@/lib/hidden-profile-actions";
 import TempleAccessNotice from "@/components/TempleAccessNotice";
 import HiddenProfilesSection from "@/components/HiddenProfilesSection";
+import SavedProfilesSection from "@/components/SavedProfilesSection";
+import { buildSavedProfileEntries } from "@/lib/saved-profile-entries";
 
 export const dynamic = 'force-dynamic';
 
@@ -58,7 +60,7 @@ export default async function DiscoverMatches({ searchParams }) {
   const locationSearch = params.location || '';
   const initiatedFilter = params.initiated || 'all'; // all, initiated, open
   const minComp = params.minComp ? parseInt(params.minComp) : 0;
-  const view = !isTempleAdmin && params.view === 'hidden' ? 'hidden' : 'matches';
+  const view = !isTempleAdmin && (params.view === 'hidden' || params.view === 'saved') ? params.view : 'matches';
 
   // Blocked relationships are hidden in both directions: if A blocked B, neither sees the other.
   const blockedUserIds = await getBlockedUserIdSet(currentUser.id);
@@ -66,6 +68,29 @@ export default async function DiscoverMatches({ searchParams }) {
   const suggestedProfileIds = await getSuggestedProfileIdSet(currentUser.id);
   // "Not interested" profiles are hidden from this user's Discover only (one-way).
   const hiddenProfileIds = await getHiddenProfileIdSet(currentUser.id);
+
+  // Tab counts exclude blocked users, matching what each list actually shows.
+  const tabCounts = {
+    saved: [...savedProfileIds].filter((id) => !blockedUserIds.has(id)).length,
+    hidden: [...hiddenProfileIds].filter((id) => !blockedUserIds.has(id)).length,
+  };
+
+  if (view === 'saved') {
+    const savedProfiles = await buildSavedProfileEntries(currentUser, { isTempleAdmin });
+
+    return (
+      <div>
+        <DiscoverHeader />
+        <DiscoverTabs view={view} counts={{ ...tabCounts, saved: savedProfiles.length }} />
+        <SavedProfilesSection
+          initialSavedProfiles={savedProfiles}
+          isTempleAdmin={isTempleAdmin}
+          unsaveProfileAction={unsaveProfile}
+          expressInterestAction={expressInterest}
+        />
+      </div>
+    );
+  }
 
   if (view === 'hidden') {
     const hiddenResult = await getHiddenProfiles();
@@ -80,7 +105,7 @@ export default async function DiscoverMatches({ searchParams }) {
     return (
       <div>
         <DiscoverHeader />
-        <DiscoverTabs view={view} hiddenCount={hiddenProfiles.length} />
+        <DiscoverTabs view={view} counts={{ ...tabCounts, hidden: hiddenProfiles.length }} />
         <HiddenProfilesSection
           initialHiddenProfiles={hiddenProfiles}
           unhideProfileAction={unhideProfile}
@@ -160,7 +185,7 @@ export default async function DiscoverMatches({ searchParams }) {
   return (
     <div>
       <DiscoverHeader />
-      {!isTempleAdmin && <DiscoverTabs view={view} hiddenCount={[...hiddenProfileIds].filter((id) => !blockedUserIds.has(id)).length} />}
+      {!isTempleAdmin && <DiscoverTabs view={view} counts={tabCounts} />}
 
       {/* Filters */}
       <form method="GET" className="sacred-card p-6 rounded-2xl mb-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
@@ -238,7 +263,7 @@ function DiscoverHeader() {
   );
 }
 
-function DiscoverTabs({ view, hiddenCount }) {
+function DiscoverTabs({ view, counts }) {
   const tabClass = (active) =>
     `px-4 py-2 rounded-full text-sm border ${
       active
@@ -251,8 +276,11 @@ function DiscoverTabs({ view, hiddenCount }) {
       <Link href="/dashboard/discover" role="tab" aria-selected={view === 'matches'} className={tabClass(view === 'matches')}>
         Matches
       </Link>
+      <Link href="/dashboard/discover?view=saved" role="tab" aria-selected={view === 'saved'} className={tabClass(view === 'saved')}>
+        Saved ({counts.saved})
+      </Link>
       <Link href="/dashboard/discover?view=hidden" role="tab" aria-selected={view === 'hidden'} className={tabClass(view === 'hidden')}>
-        Not interested ({hiddenCount})
+        Not interested ({counts.hidden})
       </Link>
     </div>
   );

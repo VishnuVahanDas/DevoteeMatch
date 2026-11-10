@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Bookmark, BookmarkCheck } from 'lucide-react';
 
@@ -13,6 +14,7 @@ export default function SaveProfileButton({
 }) {
   const [isSaved, setIsSaved] = useState(initialSaved);
   const [isPending, startTransition] = useTransition();
+  const router = useRouter();
 
   if (!saveProfileAction || !unsaveProfileAction) return null;
 
@@ -23,6 +25,8 @@ export default function SaveProfileButton({
       if (result && result.success) {
         setIsSaved(!isSaved);
         toast.success(isSaved ? 'Removed from saved profiles.' : 'Profile saved.');
+        // Refresh server data so counts (e.g. Discover's Saved tab) stay accurate.
+        router.refresh();
       } else {
         toast.error((result && result.error) || 'Could not update saved profiles.');
       }
