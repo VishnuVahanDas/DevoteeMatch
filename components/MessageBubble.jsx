@@ -1,50 +1,42 @@
 'use client';
 
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { editMessage, deleteMessage } from '@/lib/actions';
-import { canEditMessage } from '@/lib/message-format';
+import { canEditMessage, MESSAGE_EDIT_WINDOW_MS } from '@/lib/message-format';
 import SeenTicks from '@/components/SeenTicks';
 
 function formatTime(date) {
   return new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
+// "Edit" is only shown while the 15-minute window is open; this hides it on time
+// even if the page is left open. The server enforces the same rule regardless.
+function useCanEdit(msg) {
+  // Computed once on mount; after that only the timer below flips it off.
+  const [withinWindow] = useState(() => canEditMessage(msg));
+  const [expired, setExpired] = useState(false);
+  const createdAtMs = new Date(msg.createdAt).getTime();
+
+  useEffect(() => {
+    if (!withinWindow) return;
+    const remaining = createdAtMs + MESSAGE_EDIT_WINDOW_MS - Date.now();
+    const timer = setTimeout(() => setExpired(true), Math.max(0, remaining));
+    return () => clearTimeout(timer);
+  }, [withinWindow, createdAtMs]);
+
+  return withinWindow && !expired && !msg.deletedAt;
+}
+
 export default function MessageBubble({ msg, isMine, onUpdated }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(msg.content);
   const [isPending, startTransition] = useTransition();
-  const menuRef = useRef(null);
+  const editable = useCanEdit(msg);
 
   const isDeleted = Boolean(msg.deletedAt);
-  // Evaluated when the menu opens, so an old message doesn't offer "Edit" just because
-  // the page was loaded inside the 15-minute window.
-  const [editable, setEditable] = useState(false);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const close = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
-    };
-    const onKey = (e) => e.key === 'Escape' && setMenuOpen(false);
-    document.addEventListener('mousedown', close);
-    document.addEventListener('touchstart', close);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('touchstart', close);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [menuOpen]);
-
-  const openMenu = () => {
-    setEditable(canEditMessage(msg));
-    setMenuOpen((v) => !v);
-  };
 
   const startEdit = () => {
-    setMenuOpen(false);
     setDraft(msg.content);
     setEditing(true);
   };
@@ -72,7 +64,6 @@ export default function MessageBubble({ msg, isMine, onUpdated }) {
   };
 
   const handleDelete = () => {
-    setMenuOpen(false);
     if (!window.confirm('Delete this message for everyone?')) return;
     startTransition(async () => {
       const result = await deleteMessage(msg.id);
@@ -83,10 +74,6 @@ export default function MessageBubble({ msg, isMine, onUpdated }) {
       if (result.message) onUpdated(result.message);
     });
   };
-
-  const bubbleClass = isMine
-    ? 'bg-[#9B2335] text-white'
-    : 'bg-white border border-[#E8DFD0]';
 
   if (isDeleted) {
     return (
@@ -102,52 +89,12 @@ export default function MessageBubble({ msg, isMine, onUpdated }) {
     );
   }
 
-  return (
-    <div className={`group flex items-start gap-1 ${isMine ? 'justify-end' : 'justify-start'}`}>
-      {isMine && !editing && (
-        <div className="relative self-center" ref={menuRef}>
-          <button
-            type="button"
-            onClick={openMenu}
-            disabled={isPending}
-            aria-label="Message options"
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
-            data-testid="message-options"
-            className="rounded-full px-2 py-1 text-lg leading-none text-[#6B5B4F] hover:bg-[#E8DFD0] md:opacity-0 md:group-hover:opacity-100 focus:opacity-100 transition-opacity"
-          >
-            ⋯
-          </button>
-          {menuOpen && (
-            <div
-              role="menu"
-              className="absolute right-0 top-full z-10 mt-1 w-28 overflow-hidden rounded-xl border border-[#E8DFD0] bg-white text-sm text-[#2B1D14] shadow-lg"
-            >
-              {editable && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={startEdit}
-                  data-testid="message-edit"
-                  className="block w-full px-3 py-2 text-left hover:bg-[#FDF8F0]"
-                >
-                  Edit
-                </button>
-              )}
-              <button
-                type="button"
-                role="menuitem"
-                onClick={handleDelete}
-                data-testid="message-delete"
-                className="block w-full px-3 py-2 text-left text-[#9B2335] hover:bg-[#FFF7F5]"
-              >
-                Delete
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+  const bubbleClass = isMine
+    ? 'bg-[#9B2335] text-white'
+    : 'bg-white border border-[#E8DFD0]';
 
+  return (
+    <div className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
       <div className={`max-w-[85%] md:max-w-[70%] rounded-2xl px-4 py-2 text-sm ${bubbleClass} ${isPending ? 'opacity-60' : ''}`}>
         {editing ? (
           <form onSubmit={saveEdit} className="flex min-w-[200px] flex-col gap-2">
@@ -179,17 +126,43 @@ export default function MessageBubble({ msg, isMine, onUpdated }) {
             </div>
           </form>
         ) : (
-          <div className="whitespace-pre-wrap break-words">{msg.content}</div>
-        )}
+          <>
+            <div className="whitespace-pre-wrap break-words">{msg.content}</div>
 
-        {!editing && (
-          <div className="mt-1 flex items-center justify-end gap-1 text-[10px]">
-            {msg.editedAt && <span className="opacity-60 italic">edited</span>}
-            <span className="opacity-60">{formatTime(msg.createdAt)}</span>
-            {isMine && (
-              <SeenTicks seen={Boolean(msg.seenAt)} className={msg.seenAt ? 'text-sky-300' : 'text-white/60'} />
-            )}
-          </div>
+            <div className="mt-1 flex items-center justify-end gap-2 text-[10px]">
+              {isMine && (
+                <span className="mr-auto flex items-center gap-2">
+                  {editable && (
+                    <button
+                      type="button"
+                      onClick={startEdit}
+                      disabled={isPending}
+                      data-testid="message-edit"
+                      className="text-white/75 underline-offset-2 hover:text-white hover:underline disabled:opacity-50"
+                    >
+                      Edit
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleDelete}
+                    disabled={isPending}
+                    data-testid="message-delete"
+                    className="text-white/75 underline-offset-2 hover:text-white hover:underline disabled:opacity-50"
+                  >
+                    Delete
+                  </button>
+                </span>
+              )}
+              <span className="flex items-center gap-1">
+                {msg.editedAt && <span className="opacity-60 italic">edited</span>}
+                <span className="opacity-60">{formatTime(msg.createdAt)}</span>
+                {isMine && (
+                  <SeenTicks seen={Boolean(msg.seenAt)} className={msg.seenAt ? 'text-sky-300' : 'text-white/60'} />
+                )}
+              </span>
+            </div>
+          </>
         )}
       </div>
     </div>
