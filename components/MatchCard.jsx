@@ -20,6 +20,7 @@ export default function MatchCard({
   isSuggested = false,
   hideProfileAction,
   unhideProfileAction,
+  preferenceMatch = null,
 }) {
   const router = useRouter();
   const [isExpressing, setIsExpressing] = useState(false);
@@ -109,6 +110,11 @@ export default function MatchCard({
           <div className="text-sm text-[#6B5B4F]">{age} • {match.city || match.location || 'Location not set'}</div>
           {match.temple && <div className="text-xs text-[#9B2335] mt-0.5">{match.temple}</div>}
           <LastSeenBadge date={match.lastSeen} className="text-xs text-[#6B5B4F]/70 mt-0.5 block" />
+          {preferenceMatch ? (
+            <div className={`text-xs mt-1 font-medium ${preferenceMatch.preferredMet === preferenceMatch.preferredTotal ? 'text-[#2F6B3A]' : 'text-[#6B5B4F]'}`}>
+              Matches {preferenceMatch.preferredMet} of {preferenceMatch.preferredTotal} preferences
+            </div>
+          ) : null}
         </div>
         <div className="text-right flex-shrink-0">
             <div className="match-score text-3xl font-semibold tabular-nums tracking-[-1px]">{compatibility}</div>

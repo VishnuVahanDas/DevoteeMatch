@@ -12,6 +12,14 @@ import { getSuggestedProfileIdSet } from "@/lib/suggestion-actions";
 import { hideProfile, unhideProfile, getHiddenProfiles, getHiddenProfileIdSet } from "@/lib/hidden-profile-actions";
 import TempleAccessNotice from "@/components/TempleAccessNotice";
 import HiddenProfilesSection from "@/components/HiddenProfilesSection";
+import PartnerFilterFields from "@/components/PartnerFilterFields";
+import { savePartnerFilters } from "@/lib/partner-filter-actions";
+import {
+  getPartnerFilters,
+  createPartnerFilterEvaluator,
+  countActiveFilters,
+  getFilterableAttributes,
+} from "@/lib/partner-filters";
 import SavedProfilesSection from "@/components/SavedProfilesSection";
 import { buildSavedProfileEntries } from "@/lib/saved-profile-entries";
 
@@ -55,8 +63,6 @@ export default async function DiscoverMatches({ searchParams }) {
 
   // Get search params for filters
   const params = await searchParams;
-  const minAge = params.minAge ? parseInt(params.minAge) : null;
-  const maxAge = params.maxAge ? parseInt(params.maxAge) : null;
   const locationSearch = params.location || '';
   const initiatedFilter = params.initiated || 'all'; // all, initiated, open
   const minComp = params.minComp ? parseInt(params.minComp) : 0;
@@ -133,7 +139,12 @@ export default async function DiscoverMatches({ searchParams }) {
       chantingRounds: true,
       profilePhoto: true,
       lastSeen: true,
-      // bio, sadhanaDetails, preferences, verification etc. omitted for privacy until connected
+      // Used server-side only for partner filters; stripped before reaching the client.
+      height: true,
+      maritalStatus: true,
+      education: true,
+      isVegan: true,
+      preferences: true,
     },
     take: 100,
   });
@@ -157,46 +168,96 @@ export default async function DiscoverMatches({ searchParams }) {
 
   potentialMatches = potentialMatches.filter((m) => !connectedIds.has(m.id));
 
-  // Apply filters
+  // Saved partner filters (Must match / Preferred). Temple admins browse unfiltered.
+  const partnerFilters = getPartnerFilters(currentUser.preferences);
+  const activeFilterCount = isTempleAdmin ? 0 : countActiveFilters(partnerFilters, currentUser);
+  const evaluatePartnerFilters = isTempleAdmin ? null : createPartnerFilterEvaluator(partnerFilters, currentUser);
+
   const filtered = potentialMatches
     .map((user) => {
-      const compatibility = calculateCompatibility(currentUser, user);
-      return { ...user, compatibility };
+      // Strip private fields (full questionnaire, etc.) before anything reaches the client.
+      const { height, maritalStatus, education, isVegan, preferences, ...publicFields } = user;
+      const filterResult = evaluatePartnerFilters
+        ? evaluatePartnerFilters(user)
+        : { excluded: false, preferredMet: 0, preferredTotal: 0 };
+      const compatibility = calculateCompatibility(currentUser, publicFields);
+      return { match: { ...publicFields, compatibility }, filterResult };
     })
-    .filter((item) => {
-      const age = getAge(item.dob);
-      if (minAge && age < minAge) return false;
-      if (maxAge && age > maxAge) return false;
+    .filter(({ match, filterResult }) => {
+      if (filterResult.excluded) return false;
 
       if (locationSearch) {
-        const loc = (item.city || item.location || item.temple || '').toLowerCase();
+        const loc = (match.city || match.location || match.temple || '').toLowerCase();
         if (!loc.includes(locationSearch.toLowerCase())) return false;
       }
 
-      if (initiatedFilter === 'initiated' && !item.isInitiated) return false;
-      if (initiatedFilter === 'open' && item.isInitiated) return false;
+      if (initiatedFilter === 'initiated' && !match.isInitiated) return false;
+      if (initiatedFilter === 'open' && match.isInitiated) return false;
 
-      if (item.compatibility < minComp) return false;
+      if (match.compatibility < minComp) return false;
 
       return true;
     })
-    .sort((a, b) => b.compatibility - a.compatibility);
+    // More "Preferred" matches first, then by compatibility.
+    .sort((a, b) =>
+      (b.filterResult.preferredMet - a.filterResult.preferredMet) ||
+      (b.match.compatibility - a.match.compatibility)
+    );
+
+  const filtersNotice = params.filters === 'saved'
+    ? 'Partner preferences saved.'
+    : params.filters === 'rate_limited'
+      ? 'Too many updates. Please wait a moment.'
+      : null;
 
   return (
     <div>
       <DiscoverHeader />
       {!isTempleAdmin && <DiscoverTabs view={view} counts={tabCounts} />}
 
-      {/* Filters */}
-      <form method="GET" className="sacred-card p-6 rounded-2xl mb-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
-        <div>
-          <label className="text-sm text-[#6B5B4F] block mb-1">Min Age</label>
-          <input type="number" name="minAge" defaultValue={minAge || ''} placeholder="18" className="sacred-input w-full rounded-xl px-3 py-2 text-sm" />
+      {filtersNotice ? (
+        <div role="status" className="mb-4 rounded-2xl border border-[#C9A961]/40 bg-[#FFF7E6] px-4 py-3 text-sm text-[#3E2C22]">
+          {filtersNotice}
         </div>
-        <div>
-          <label className="text-sm text-[#6B5B4F] block mb-1">Max Age</label>
-          <input type="number" name="maxAge" defaultValue={maxAge || ''} placeholder="50" className="sacred-input w-full rounded-xl px-3 py-2 text-sm" />
-        </div>
+      ) : null}
+
+      {/* Saved partner preferences (Must match / Preferred / No preference) */}
+      {!isTempleAdmin ? (
+        <details className="sacred-card rounded-2xl mb-4 group" open={params.filters === 'saved' || undefined}>
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+            <div>
+              <div className="font-medium">Partner preferences</div>
+              <div className="text-xs text-[#6B5B4F]">
+                {activeFilterCount > 0
+                  ? `${activeFilterCount} active · age, height, marital status, diet, mother tongue, education, community, gotra`
+                  : 'None set · age, height, marital status, diet, mother tongue, education, community, gotra'}
+              </div>
+            </div>
+            <span className="text-sm text-[#9B2335] whitespace-nowrap">
+              <span className="group-open:hidden">Edit ▾</span>
+              <span className="hidden group-open:inline">Close ▴</span>
+            </span>
+          </summary>
+          <form action={savePartnerFilters} className="px-5 pb-5 sm:px-6 sm:pb-6">
+            <input type="hidden" name="return_location" value={locationSearch} />
+            <input type="hidden" name="return_initiated" value={initiatedFilter} />
+            <input type="hidden" name="return_minComp" value={minComp ? String(minComp) : ''} />
+            <PartnerFilterFields
+              filters={partnerFilters}
+              viewerHasGotra={Boolean(getFilterableAttributes(currentUser).gotra)}
+            />
+            <div className="mt-4 flex flex-wrap gap-3">
+              <button type="submit" className="sacred-button sacred-button-primary px-6 py-2 rounded-full text-sm">
+                Save &amp; apply
+              </button>
+              <span className="self-center text-xs text-[#6B5B4F]">Also updates Partner Preferences in My Profile.</span>
+            </div>
+          </form>
+        </details>
+      ) : null}
+
+      {/* Quick filters (not saved) */}
+      <form method="GET" className="sacred-card p-5 sm:p-6 rounded-2xl mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label className="text-sm text-[#6B5B4F] block mb-1">Location / Temple</label>
           <input type="text" name="location" defaultValue={locationSearch} placeholder="Vrindavan, Mumbai..." className="sacred-input w-full rounded-xl px-3 py-2 text-sm" />
@@ -214,7 +275,7 @@ export default async function DiscoverMatches({ searchParams }) {
           <input type="number" name="minComp" defaultValue={minComp || 0} min="0" max="100" className="sacred-input w-full rounded-xl px-3 py-2 text-sm" />
         </div>
 
-        <div className="sm:col-span-2 md:col-span-5 flex gap-3 mt-2">
+        <div className="sm:col-span-3 flex gap-3">
           <button type="submit" data-testid="apply-filters" className="sacred-button sacred-button-primary px-6 py-2 rounded-full text-sm">
             Apply Filters
           </button>
@@ -230,7 +291,7 @@ export default async function DiscoverMatches({ searchParams }) {
 
       {filtered.length > 0 ? (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-6">
-          {filtered.map((match) => (
+          {filtered.map(({ match, filterResult }) => (
             <MatchCard
               key={match.id}
               match={match}
@@ -242,12 +303,13 @@ export default async function DiscoverMatches({ searchParams }) {
               isSuggested={suggestedProfileIds.has(match.id)}
               hideProfileAction={hideProfile}
               unhideProfileAction={unhideProfile}
+              preferenceMatch={filterResult.preferredTotal > 0 ? filterResult : null}
             />
           ))}
         </div>
       ) : (
         <div className="sacred-card p-8 rounded-2xl text-center">
-          <p className="text-[#6B5B4F]">No matches found with current filters. Try broadening your criteria.</p>
+          <p className="text-[#6B5B4F]">No matches found with current filters. Try switching some partner preferences from &ldquo;Must match&rdquo; to &ldquo;Preferred&rdquo;, or broadening the quick filters.</p>
         </div>
       )}
     </div>

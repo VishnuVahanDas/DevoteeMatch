@@ -9,6 +9,22 @@ import { VERIFICATION_STATUSES, USER_ROLES } from "@/lib/verification";
 import RepeatableTable from "@/components/RepeatableTable";
 import PhotoGallery from "@/components/PhotoGallery";
 import InitiationFields from "@/components/InitiationFields";
+import PartnerFilterFields from "@/components/PartnerFilterFields";
+import {
+  MARITAL_STATUS_OPTIONS,
+  DIET_OPTIONS,
+  MOTHER_TONGUE_OPTIONS,
+  MIN_HEIGHT_IN,
+  MAX_HEIGHT_IN,
+  formatHeight,
+  parseHeightInches,
+  normalizeDiet,
+  normalizeMotherTongue,
+  dietLabel,
+  motherTongueLabel,
+  getPartnerFilters,
+  getFilterableAttributes,
+} from "@/lib/partner-filters";
 
 export const dynamic = 'force-dynamic';
 
@@ -17,12 +33,13 @@ const GENDER_OPTIONS = [
   { value: 'female', label: 'Female' },
 ];
 
-const MARITAL_STATUS_OPTIONS = [
-  { value: 'unmarried', label: 'Unmarried' },
-  { value: 'married', label: 'Married' },
-  { value: 'divorced', label: 'Divorced' },
-  { value: 'widow_widower', label: 'Widow / Widower' },
-];
+// Profiles store the human-readable label so every existing display keeps working.
+const DIET_SELECT_OPTIONS = DIET_OPTIONS.map((o) => ({ value: o.label, label: o.label }));
+const MOTHER_TONGUE_SELECT_OPTIONS = MOTHER_TONGUE_OPTIONS.map((o) => ({ value: o.label, label: o.label }));
+const HEIGHT_SELECT_OPTIONS = Array.from({ length: MAX_HEIGHT_IN - MIN_HEIGHT_IN + 1 }, (_, i) => {
+  const inches = MIN_HEIGHT_IN + i;
+  return { value: formatHeight(inches), label: `${formatHeight(inches)} (${Math.round(inches * 2.54)} cm)` };
+});
 
 const YES_NO_OPTIONS = [
   { value: 'yes', label: 'Yes' },
@@ -212,6 +229,14 @@ export default async function MyProfile({ searchParams }) {
   const hobbiesQuestionnaire = questionnaire.hobbies || {};
   const familyQuestionnaire = questionnaire.family || {};
   const socialAstroQuestionnaire = questionnaire.socialAstro || {};
+
+  // Map older free-text values onto the dropdown choices where we can.
+  const currentHeightInches = parseHeightInches(user.height || physicalQuestionnaire.height);
+  const heightDefault = currentHeightInches ? formatHeight(currentHeightInches) : '';
+  const dietDefault = dietLabel(normalizeDiet(hobbiesQuestionnaire.diet));
+  const motherTongueDefault = motherTongueLabel(normalizeMotherTongue(basicQuestionnaire.motherTongue));
+  const partnerFilters = getPartnerFilters(prefs);
+  const viewerHasGotra = Boolean(getFilterableAttributes(user).gotra);
   const spiritualQuestionnaire = questionnaire.spiritual || {};
   const isTempleAdmin = user.role === USER_ROLES.TEMPLE_ADMIN;
   const isPublic = user.verificationStatus === VERIFICATION_STATUSES.TEMPLE_VERIFIED;
@@ -299,7 +324,7 @@ export default async function MyProfile({ searchParams }) {
             <SelectField label="Gender" name="gender" defaultValue={user.gender || ''} options={GENDER_OPTIONS} required />
             <SelectField label="Marital Status" name="maritalStatus" defaultValue={user.maritalStatus === 'single' ? 'unmarried' : user.maritalStatus || 'unmarried'} options={MARITAL_STATUS_OPTIONS} required />
             <Field label="Date of Birth" name="dob" type="date" defaultValue={formatDateInput(user.dob)} required />
-            <Field label="Mother Tongue" name="motherTongue" defaultValue={basicQuestionnaire.motherTongue || ''} />
+            <SelectField label="Mother Tongue" name="motherTongue" defaultValue={motherTongueDefault} options={MOTHER_TONGUE_SELECT_OPTIONS} />
             <div className="md:col-span-2">
               <TextAreaField
                 label="About Me"
@@ -377,7 +402,7 @@ export default async function MyProfile({ searchParams }) {
 
         <SectionCard title="Physical Attributes" description="Practical details for profile matching.">
           <div className="grid md:grid-cols-2 gap-6">
-            <Field label="Height" name="height" defaultValue={user.height || physicalQuestionnaire.height || ''} placeholder={"5'6\" or 168 cm"} />
+            <SelectField label="Height" name="height" defaultValue={heightDefault} options={HEIGHT_SELECT_OPTIONS} />
             <Field label="Weight" name="weight" defaultValue={physicalQuestionnaire.weight || ''} placeholder="60 kg" />
             <Field label="Complexion" name="complexion" defaultValue={physicalQuestionnaire.complexion || ''} placeholder="Fair, wheatish, dark..." />
             <Field label="Disability" name="disability" defaultValue={physicalQuestionnaire.disability || ''} placeholder="None or describe respectfully" />
@@ -397,7 +422,7 @@ export default async function MyProfile({ searchParams }) {
             <Field label="Sports" name="sports" defaultValue={hobbiesQuestionnaire.sports || ''} />
             <SelectField label="Drink" name="drink" defaultValue={hobbiesQuestionnaire.drink || ''} options={YES_NO_OPTIONS} />
             <SelectField label="Smoke" name="smoke" defaultValue={hobbiesQuestionnaire.smoke || ''} options={YES_NO_OPTIONS} />
-            <Field label="Diet" name="diet" defaultValue={hobbiesQuestionnaire.diet || ''} placeholder="Vegetarian, vegan, sattvic..." />
+            <SelectField label="Diet" name="diet" defaultValue={dietDefault} options={DIET_SELECT_OPTIONS} />
           </div>
         </SectionCard>
 
@@ -415,7 +440,7 @@ export default async function MyProfile({ searchParams }) {
         <SectionCard title="Social & Astrological" description="Optional details that many families use for background checks and compatibility.">
           <div className="grid md:grid-cols-2 gap-6">
             <Field label="Gotra" name="gotra" defaultValue={socialAstroQuestionnaire.gotra || ''} />
-            <Field label="Caste" name="caste" defaultValue={socialAstroQuestionnaire.caste || ''} />
+            <Field label="Community / Caste" name="caste" defaultValue={socialAstroQuestionnaire.caste || ''} />
             <Field label="Birth Time" name="birthTime" type="time" defaultValue={socialAstroQuestionnaire.birthTime || ''} />
             <Field label="Birth Country" name="birthCountry" defaultValue={socialAstroQuestionnaire.birthCountry || ''} />
             <Field label="Birth State" name="birthState" defaultValue={socialAstroQuestionnaire.birthState || ''} />
@@ -455,20 +480,15 @@ export default async function MyProfile({ searchParams }) {
           </div>
         </SectionCard>
 
-        <SectionCard title="Partner Preferences" description="Tell us what you are looking for in a future partner.">
+        <SectionCard title="Partner Preferences" description="Tell us what you are looking for in a future partner. These same choices filter and rank your Discover matches.">
+          <div className="mb-6">
+            <PartnerFilterFields filters={partnerFilters} viewerHasGotra={viewerHasGotra} />
+          </div>
           <div className="grid md:grid-cols-2 gap-6">
-            <div className="grid grid-cols-2 gap-3 md:col-span-2">
-              <Field label="Age Min" name="ageMin" type="number" defaultValue={partnerPreferences.ageMin ?? prefs.ageRange?.min ?? 22} min={18} max={99} step={1} />
-              <Field label="Age Max" name="ageMax" type="number" defaultValue={partnerPreferences.ageMax ?? prefs.ageRange?.max ?? 40} min={18} max={99} step={1} />
-            </div>
-            <Field label="Height" name="preferredHeight" defaultValue={partnerPreferences.height || ''} placeholder={"5'2\" - 5'10\""} />
-            <Field label="Weight" name="preferredWeight" defaultValue={partnerPreferences.weight || ''} placeholder="55 kg - 70 kg" />
-            <SelectField label="Marital Status" name="preferredMaritalStatus" defaultValue={partnerPreferences.maritalStatus === 'single' ? 'unmarried' : partnerPreferences.maritalStatus || ''} options={MARITAL_STATUS_OPTIONS} />
-            <Field label="Mother Tongue" name="preferredMotherTongue" defaultValue={partnerPreferences.motherTongue || ''} />
-            <Field label="Annual Income" name="preferredAnnualIncome" defaultValue={partnerPreferences.annualIncome || ''} placeholder="Any / range / amount" />
             <SelectField label="Initiation Status" name="preferredInitiationStatus" defaultValue={partnerPreferences.initiationStatus || ''} options={PARTNER_INITIATION_OPTIONS} />
+            <Field label="Weight" name="preferredWeight" defaultValue={partnerPreferences.weight || ''} placeholder="55 kg - 70 kg" />
+            <Field label="Annual Income" name="preferredAnnualIncome" defaultValue={partnerPreferences.annualIncome || ''} placeholder="Any / range / amount" />
             <Field label="Disability Status" name="preferredDisabilityStatus" defaultValue={partnerPreferences.disabilityStatus || ''} placeholder="Any / not preferred / open" />
-            <Field label="Education Level" name="preferredEducationLevel" defaultValue={partnerPreferences.educationLevel || ''} />
             <Field label="Profession Area" name="preferredProfessionArea" defaultValue={partnerPreferences.professionArea || ''} />
           </div>
         </SectionCard>
