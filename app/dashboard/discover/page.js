@@ -9,7 +9,9 @@ import { USER_ROLES, VERIFICATION_STATUSES, canAccessMatchmaking, getMatchmaking
 import { getBlockedUserIdSet } from "@/lib/report-actions";
 import { saveProfile, unsaveProfile, getSavedProfileIdSet } from "@/lib/saved-profile-actions";
 import { getSuggestedProfileIdSet } from "@/lib/suggestion-actions";
+import { hideProfile, unhideProfile, getHiddenProfiles, getHiddenProfileIdSet } from "@/lib/hidden-profile-actions";
 import TempleAccessNotice from "@/components/TempleAccessNotice";
+import HiddenProfilesSection from "@/components/HiddenProfilesSection";
 
 export const dynamic = 'force-dynamic';
 
@@ -56,16 +58,41 @@ export default async function DiscoverMatches({ searchParams }) {
   const locationSearch = params.location || '';
   const initiatedFilter = params.initiated || 'all'; // all, initiated, open
   const minComp = params.minComp ? parseInt(params.minComp) : 0;
+  const view = !isTempleAdmin && params.view === 'hidden' ? 'hidden' : 'matches';
 
   // Blocked relationships are hidden in both directions: if A blocked B, neither sees the other.
   const blockedUserIds = await getBlockedUserIdSet(currentUser.id);
   const savedProfileIds = await getSavedProfileIdSet(currentUser.id);
   const suggestedProfileIds = await getSuggestedProfileIdSet(currentUser.id);
+  // "Not interested" profiles are hidden from this user's Discover only (one-way).
+  const hiddenProfileIds = await getHiddenProfileIdSet(currentUser.id);
+
+  if (view === 'hidden') {
+    const hiddenResult = await getHiddenProfiles();
+    const hiddenRows = hiddenResult.success ? hiddenResult.data : [];
+    const hiddenProfiles = hiddenRows.map((row) => ({
+      hiddenRecordId: row.id,
+      profile: row.hiddenProfile,
+      age: getAge(row.hiddenProfile.dob),
+      compatibility: calculateCompatibility(currentUser, row.hiddenProfile),
+    }));
+
+    return (
+      <div>
+        <DiscoverHeader />
+        <DiscoverTabs view={view} hiddenCount={hiddenProfiles.length} />
+        <HiddenProfilesSection
+          initialHiddenProfiles={hiddenProfiles}
+          unhideProfileAction={unhideProfile}
+        />
+      </div>
+    );
+  }
 
   // Fetch public profiles only. Temple admins never appear in discover results.
   let potentialMatches = await prisma.user.findMany({
     where: {
-      id: { notIn: [currentUser.id, ...blockedUserIds] },
+      id: { notIn: [currentUser.id, ...blockedUserIds, ...hiddenProfileIds] },
       gender: { not: currentUser.gender },
       role: { not: USER_ROLES.TEMPLE_ADMIN },
       verificationStatus: VERIFICATION_STATUSES.TEMPLE_VERIFIED,
@@ -132,10 +159,8 @@ export default async function DiscoverMatches({ searchParams }) {
 
   return (
     <div>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
-        <h1 className="text-3xl font-semibold tracking-tight">Discover Matches</h1>
-        <Link href="/dashboard" className="text-sm text-[#9B2335] hover:underline">← Back to Overview</Link>
-      </div>
+      <DiscoverHeader />
+      {!isTempleAdmin && <DiscoverTabs view={view} hiddenCount={[...hiddenProfileIds].filter((id) => !blockedUserIds.has(id)).length} />}
 
       {/* Filters */}
       <form method="GET" className="sacred-card p-6 rounded-2xl mb-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
@@ -190,6 +215,8 @@ export default async function DiscoverMatches({ searchParams }) {
               saveProfileAction={saveProfile}
               unsaveProfileAction={unsaveProfile}
               isSuggested={suggestedProfileIds.has(match.id)}
+              hideProfileAction={hideProfile}
+              unhideProfileAction={unhideProfile}
             />
           ))}
         </div>
@@ -198,6 +225,35 @@ export default async function DiscoverMatches({ searchParams }) {
           <p className="text-[#6B5B4F]">No matches found with current filters. Try broadening your criteria.</p>
         </div>
       )}
+    </div>
+  );
+}
+
+function DiscoverHeader() {
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+      <h1 className="text-3xl font-semibold tracking-tight">Discover Matches</h1>
+      <Link href="/dashboard" className="text-sm text-[#9B2335] hover:underline">← Back to Overview</Link>
+    </div>
+  );
+}
+
+function DiscoverTabs({ view, hiddenCount }) {
+  const tabClass = (active) =>
+    `px-4 py-2 rounded-full text-sm border ${
+      active
+        ? 'border-[#9B2335] bg-[#FFF0F1] text-[#9B2335] font-medium'
+        : 'border-[#E8DFD0] text-[#6B5B4F] hover:bg-[#FDF8F0]'
+    }`;
+
+  return (
+    <div className="flex flex-wrap gap-2 mb-6" role="tablist">
+      <Link href="/dashboard/discover" role="tab" aria-selected={view === 'matches'} className={tabClass(view === 'matches')}>
+        Matches
+      </Link>
+      <Link href="/dashboard/discover?view=hidden" role="tab" aria-selected={view === 'hidden'} className={tabClass(view === 'hidden')}>
+        Not interested ({hiddenCount})
+      </Link>
     </div>
   );
 }

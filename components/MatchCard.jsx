@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { calculateCompatibility, getAge } from '@/lib/matching';
 import { toast } from 'sonner';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { EyeOff } from 'lucide-react';
 import LastSeenBadge from '@/components/LastSeenBadge';
 import SaveProfileButton from '@/components/SaveProfileButton';
 import TempleRecommendationBadge from '@/components/TempleRecommendationBadge';
@@ -16,9 +18,14 @@ export default function MatchCard({
   saveProfileAction,
   unsaveProfileAction,
   isSuggested = false,
+  hideProfileAction,
+  unhideProfileAction,
 }) {
+  const router = useRouter();
   const [isExpressing, setIsExpressing] = useState(false);
   const [interestSent, setInterestSent] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
+  const [isHiding, setIsHiding] = useState(false);
 
   const age = getAge(match.dob);
   const compatibility = calculateCompatibility(currentUser, match);
@@ -41,6 +48,43 @@ export default function MatchCard({
       setIsExpressing(false);
     }
   };
+
+  const handleHide = async () => {
+    if (!hideProfileAction) return;
+    setIsHiding(true);
+    try {
+      const result = await hideProfileAction(match.id);
+      if (result && result.success) {
+        setIsHidden(true);
+        toast.success(`${match.name} hidden from Discover.`, {
+          description: 'Find them under the "Not interested" tab.',
+          action: unhideProfileAction
+            ? {
+                label: 'Undo',
+                onClick: async () => {
+                  const undo = await unhideProfileAction(match.id);
+                  if (undo && undo.success) {
+                    setIsHidden(false);
+                    router.refresh();
+                  } else {
+                    toast.error((undo && undo.error) || 'Could not undo.');
+                  }
+                },
+              }
+            : undefined,
+        });
+        router.refresh();
+      } else {
+        toast.error((result && result.error) || 'Could not hide this profile.');
+      }
+    } catch (err) {
+      toast.error('Something went wrong. Please try again.');
+    } finally {
+      setIsHiding(false);
+    }
+  };
+
+  if (isHidden) return null;
 
   const badges = [];
   if (match.isInitiated) badges.push('Initiated');
@@ -67,6 +111,7 @@ export default function MatchCard({
           <LastSeenBadge date={match.lastSeen} className="text-xs text-[#6B5B4F]/70 mt-0.5 block" />
         </div>
         <div className="flex flex-col items-end gap-2">
+          <div className="flex gap-1.5">
           {!isTempleAdmin && saveProfileAction && unsaveProfileAction ? (
             <SaveProfileButton
               profileId={match.id}
@@ -75,6 +120,19 @@ export default function MatchCard({
               unsaveProfileAction={unsaveProfileAction}
             />
           ) : null}
+          {!isTempleAdmin && hideProfileAction ? (
+            <button
+              type="button"
+              onClick={handleHide}
+              disabled={isHiding}
+              aria-label="Not interested — hide this profile"
+              title="Not interested — hide this profile"
+              className="inline-flex items-center justify-center rounded-full border border-[#E8DFD0] text-[#6B5B4F] hover:bg-[#FDF8F0] w-9 h-9 flex-shrink-0 disabled:opacity-60"
+            >
+              <EyeOff size={16} />
+            </button>
+          ) : null}
+          </div>
           <div className="text-right">
             <div className="match-score text-3xl font-semibold tabular-nums tracking-[-1px]">{compatibility}</div>
             <div className="text-[10px] text-[#6B5B4F] -mt-1">compat</div>

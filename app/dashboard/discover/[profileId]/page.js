@@ -19,6 +19,7 @@ import { getQuestionnaireSections } from "@/lib/profile-questionnaire";
 import { isBlockedBetween, reportUser, blockUser } from "@/lib/report-actions";
 import { isProfileSaved, saveProfile, unsaveProfile } from "@/lib/saved-profile-actions";
 import { getSuggestedProfileIdSet } from "@/lib/suggestion-actions";
+import { isProfileHidden, hideProfile, unhideProfile } from "@/lib/hidden-profile-actions";
 import TempleRecommendationBadge from "@/components/TempleRecommendationBadge";
 
 export const dynamic = "force-dynamic";
@@ -185,6 +186,8 @@ export default async function DiscoverProfilePage({ params }) {
 
   const savedResult = isTempleAdmin ? null : await isProfileSaved(profile.id);
   const isSaved = Boolean(savedResult?.success && savedResult.saved);
+  const hiddenResult = isTempleAdmin ? null : await isProfileHidden(profile.id);
+  const isHidden = Boolean(hiddenResult?.success && hiddenResult.hidden);
 
   const suggestedProfileIds = isTempleAdmin ? new Set() : await getSuggestedProfileIdSet(currentUser.id);
   const isSuggested = suggestedProfileIds.has(profile.id);
@@ -239,6 +242,9 @@ export default async function DiscoverProfilePage({ params }) {
           isSaved={isSaved}
           interestState={interestState}
           isTempleAdmin={isTempleAdmin}
+          hideProfileAction={hideProfile}
+          unhideProfileAction={unhideProfile}
+          isHidden={isHidden}
         />
       </div>
 

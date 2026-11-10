@@ -120,6 +120,10 @@ model User {
   savedProfiles   SavedProfile[] @relation("SavedProfilesMade")
   savedByProfiles SavedProfile[] @relation("SavedProfilesReceived")
 
+  // "Not interested" — profiles a user has hidden from their own Discover (self-relation)
+  hiddenProfiles   HiddenProfile[] @relation("HiddenProfilesMade")
+  hiddenByProfiles HiddenProfile[] @relation("HiddenProfilesReceived")
+
   // Temple-admin profile suggestions (self-relations, distinct from the above)
   suggestionsReceived ProfileSuggestion[] @relation("SuggestionsReceived")
   suggestionsAsSubject ProfileSuggestion[] @relation("SuggestionsAsSubject")
@@ -173,6 +177,18 @@ model SavedProfile {
 
   @@unique([userId, savedProfileId])
   @@index([savedProfileId])
+}
+
+model HiddenProfile {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation("HiddenProfilesMade", fields: [userId], references: [id], onDelete: Cascade)
+  hiddenProfileId String
+  hiddenProfile   User     @relation("HiddenProfilesReceived", fields: [hiddenProfileId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now())
+
+  @@unique([userId, hiddenProfileId])
+  @@index([hiddenProfileId])
 }
 
 model ProfileSuggestion {

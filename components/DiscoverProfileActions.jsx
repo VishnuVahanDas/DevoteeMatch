@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 import ProfileReportBlockMenu from './ProfileReportBlockMenu';
 import SaveProfileButton from './SaveProfileButton';
@@ -23,9 +25,15 @@ export default function DiscoverProfileActions({
   isSaved = false,
   interestState = 'available',
   isTempleAdmin = false,
+  hideProfileAction,
+  unhideProfileAction,
+  isHidden = false,
 }) {
+  const router = useRouter();
   const [isExpressing, setIsExpressing] = useState(false);
   const [currentState, setCurrentState] = useState(interestState);
+  const [hidden, setHidden] = useState(isHidden);
+  const [isTogglingHidden, setIsTogglingHidden] = useState(false);
 
   if (isTempleAdmin) {
     return (
@@ -56,6 +64,32 @@ export default function DiscoverProfileActions({
       toast.error('Something went wrong. Please try again.');
     } finally {
       setIsExpressing(false);
+    }
+  };
+
+  const handleToggleHidden = async () => {
+    const action = hidden ? unhideProfileAction : hideProfileAction;
+    if (!action) return;
+
+    setIsTogglingHidden(true);
+    try {
+      const result = await action(profileId);
+      if (result && result.success) {
+        if (hidden) {
+          setHidden(false);
+          toast.success(`${profileName} will appear in Discover again.`);
+          router.refresh();
+        } else {
+          toast.success(`${profileName} hidden from Discover.`);
+          router.push('/dashboard/discover');
+        }
+      } else {
+        toast.error((result && result.error) || 'Could not update this profile.');
+      }
+    } catch (error) {
+      toast.error('Something went wrong. Please try again.');
+    } finally {
+      setIsTogglingHidden(false);
     }
   };
 
@@ -91,6 +125,23 @@ export default function DiscoverProfileActions({
           unsaveProfileAction={unsaveProfileAction}
           variant="full"
         />
+      ) : null}
+
+      {hideProfileAction && unhideProfileAction ? (
+        <button
+          type="button"
+          onClick={handleToggleHidden}
+          disabled={isTogglingHidden}
+          aria-pressed={hidden}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-5 py-2.5 text-sm font-medium disabled:opacity-60 ${
+            hidden
+              ? 'border-[#9B2335] bg-[#FFF0F1] text-[#9B2335]'
+              : 'border-[#E8DFD0] text-[#6B5B4F] hover:bg-[#FDF8F0]'
+          }`}
+        >
+          {hidden ? <Eye size={15} /> : <EyeOff size={15} />}
+          {isTogglingHidden ? 'Updating...' : hidden ? 'Unhide' : 'Not interested'}
+        </button>
       ) : null}
 
       {reportUserAction && blockUserAction ? (
