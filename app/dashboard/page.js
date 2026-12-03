@@ -6,6 +6,8 @@ import { calculateCompatibility } from "@/lib/matching";
 import { LotusIcon } from "@/components/DevotionalLogo";
 import { USER_ROLES, VERIFICATION_STATUSES, canAccessMatchmaking, getMatchmakingAccessState } from "@/lib/verification";
 import TempleAccessNotice from "@/components/TempleAccessNotice";
+import { PUBLIC_VISIBILITY_WHERE, isPrivateProfile } from "@/lib/profile-visibility";
+import { getSuggestedProfileIdSet } from "@/lib/suggestion-actions";
 
 export const dynamic = 'force-dynamic';
 
@@ -79,12 +81,22 @@ export default async function DashboardOverview() {
   const excludeIds = new Set([currentUser.id]);
   existingConnectionIds.forEach(c => { excludeIds.add(c.senderId); excludeIds.add(c.receiverId); });
 
+  // Same visibility rules as Discover: private profiles only appear when the temple suggested
+  // them to this viewer, and a private viewer only sees temple-suggested profiles.
+  const suggestedProfileIds = isTempleAdmin ? new Set() : await getSuggestedProfileIdSet(currentUser.id);
+  const visibilityWhere = isTempleAdmin
+    ? {}
+    : isPrivateProfile(currentUser)
+      ? { id: { in: [...suggestedProfileIds] } }
+      : { OR: [PUBLIC_VISIBILITY_WHERE, { id: { in: [...suggestedProfileIds] } }] };
+
   const allUsers = await prisma.user.findMany({
     where: {
-      id: { notIn: Array.from(excludeIds) },
+      AND: [{ id: { notIn: Array.from(excludeIds) } }],
       gender: { not: currentUser.gender },
       role: { not: USER_ROLES.TEMPLE_ADMIN },
       verificationStatus: VERIFICATION_STATUSES.TEMPLE_VERIFIED,
+      ...visibilityWhere,
     },
     select: {
       id: true,

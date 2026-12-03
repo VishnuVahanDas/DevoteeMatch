@@ -165,6 +165,8 @@ Example statuses:
 * Initiation status (initiated / open / all)
 * Minimum compatibility score
 
+**Profile visibility (implemented)** (`lib/profile-visibility.js`, toggle on My Profile): `User.profileVisibility` is `public` (default) or `private`. Temple verification is required in both modes. A private profile is hidden from Discover, overview top matches and others' saved lists, and its page 404s for other devotees; a private devotee sees only temple-suggested profiles in Discover and can express interest only in those. In both modes, PENDING/ACCEPTED connections are unaffected, and a profile the temple suggested to a viewer stays visible to that viewer. Any new code that lists or opens devotee profiles must go through `canViewProfileWith` / `canViewProfile`.
+
 **Not yet implemented** — planned filters not present in the code: dedicated Country/City fields, Guru, Education, Profession, devotional-commitment level, and verification-status filters (only Temple Verified profiles are ever shown, so there's no filter toggle for it).
 
 ---

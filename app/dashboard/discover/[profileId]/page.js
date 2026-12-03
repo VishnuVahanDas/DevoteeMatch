@@ -20,6 +20,7 @@ import { isProfileSaved, saveProfile, unsaveProfile } from "@/lib/saved-profile-
 import { getSuggestedProfileIdSet } from "@/lib/suggestion-actions";
 import { isProfileHidden, hideProfile, unhideProfile } from "@/lib/hidden-profile-actions";
 import TempleRecommendationBadge from "@/components/TempleRecommendationBadge";
+import { canViewProfile } from "@/lib/profile-visibility";
 
 export const dynamic = "force-dynamic";
 
@@ -90,6 +91,8 @@ export default async function DiscoverProfilePage({ params }) {
   const isPublicProfile = profile.verificationStatus === VERIFICATION_STATUSES.TEMPLE_VERIFIED;
   if (profile.role === USER_ROLES.TEMPLE_ADMIN && !isTempleAdmin) notFound();
   if (!isTempleAdmin && !isPublicProfile) notFound();
+  // Private profiles (and private viewers) are limited to connections and temple suggestions.
+  if (!isTempleAdmin && !(await canViewProfile(currentUser, profile))) notFound();
 
   const interestState = existingConnection
     ? (existingConnection.status === "ACCEPTED"

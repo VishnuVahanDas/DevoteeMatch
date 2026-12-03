@@ -13,6 +13,8 @@ import InitiationFields from "@/components/InitiationFields";
 import PartnerFilterFields from "@/components/PartnerFilterFields";
 import { applyRevisionToUser } from "@/lib/profile-revision";
 import { withdrawProfileChanges } from "@/lib/profile-revision-actions";
+import { setProfileVisibility } from "@/lib/profile-visibility-actions";
+import { PROFILE_VISIBILITY, isPrivateProfile } from "@/lib/profile-visibility";
 import {
   MARITAL_STATUS_OPTIONS,
   DIET_OPTIONS,
@@ -207,6 +209,11 @@ export default async function MyProfile({ searchParams }) {
   const savedSuccess = params?.saved === '1';
   const savedPending = params?.saved === 'pending';
   const withdrawn = params?.withdrawn === '1';
+  const visibilityNotice = params?.visibility === PROFILE_VISIBILITY.PRIVATE
+    ? 'Your profile is now private. It is hidden from Discover, and you will see only profiles suggested by the temple.'
+    : params?.visibility === PROFILE_VISIBILITY.PUBLIC
+      ? 'Your profile is now public.'
+      : null;
   const errorMsg = params?.error === 'rate_limited' ? 'Too many updates. Please wait a moment.' :
                    params?.error === 'save_failed' ? 'Unable to save profile. Please try again.' : null;
 
@@ -260,9 +267,12 @@ export default async function MyProfile({ searchParams }) {
   const spiritualQuestionnaire = questionnaire.spiritual || {};
   const isTempleAdmin = user.role === USER_ROLES.TEMPLE_ADMIN;
   const isPublic = user.verificationStatus === VERIFICATION_STATUSES.TEMPLE_VERIFIED;
+  const isPrivate = isPrivateProfile(dbUser);
   const verificationLabel = isPublic ? 'Temple verified' : 'Email confirmed';
   const verificationDescription = isPublic
-    ? 'Your profile is visible in discovery and eligible for new matches.'
+    ? (isPrivateProfile(dbUser)
+      ? 'Your profile is temple verified. It is currently private, so it is not shown in discovery.'
+      : 'Your profile is visible in discovery and eligible for new matches.')
     : 'Your email is confirmed. You can complete your profile now, but discovery, interests, requests, and messages unlock after temple review.';
 
 
@@ -337,9 +347,34 @@ export default async function MyProfile({ searchParams }) {
           <p className="text-sm text-[#6B5B4F] mt-1">{verificationDescription}</p>
         </div>
         <div className={`inline-flex items-center rounded-full px-4 py-2 text-sm font-medium ${isPublic ? 'bg-[#EAF6EC] text-[#16794C]' : 'bg-[#FFF3E8] text-[#9B5B17]'}`}>
-          {isPublic ? 'Public in Discover' : 'Hidden until temple review'}
+          {!isPublic ? 'Hidden until temple review' : isPrivate ? 'Private' : 'Public in Discover'}
         </div>
       </div>
+
+      <div className="sacred-card p-6 rounded-2xl mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div className="text-xs uppercase tracking-[2px] text-[#9B2335] mb-2">Profile Visibility</div>
+          <h2 className="text-xl font-semibold tracking-tight">{isPrivate ? 'Private' : 'Public'}</h2>
+          <p className="text-sm text-[#6B5B4F] mt-1 max-w-2xl">
+            {isPrivate
+              ? 'Your profile is hidden from Discover and other devotees cannot open it. You can only view and respond to profiles suggested by the temple authorities.'
+              : 'Your profile can appear in Discover, and you can browse and express interest in other devotees.'}
+            {' '}Devotees you are already connected with, or have a pending interest with, are not affected either way.
+          </p>
+        </div>
+        <form action={setProfileVisibility} className="shrink-0">
+          <input type="hidden" name="visibility" value={isPrivate ? PROFILE_VISIBILITY.PUBLIC : PROFILE_VISIBILITY.PRIVATE} />
+          <button type="submit" className="rounded-full border border-[#9B2335] px-5 py-2 text-sm font-medium text-[#9B2335] hover:bg-[#FFF0F1]">
+            {isPrivate ? 'Make profile public' : 'Make profile private'}
+          </button>
+        </form>
+      </div>
+
+      {visibilityNotice ? (
+        <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">
+          {visibilityNotice}
+        </div>
+      ) : null}
 
       {savedSuccess ? (
         <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">

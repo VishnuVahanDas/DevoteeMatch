@@ -25,6 +25,7 @@ export const PUBLIC_PROFILE_SELECT = Object.freeze({
   isVegan: true,
   profilePhoto: true,
   verificationStatus: true,
+  profileVisibility: true,
   role: true,
   preferences: true,
   profilePhotos: {

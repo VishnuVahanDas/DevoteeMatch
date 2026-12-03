@@ -22,6 +22,12 @@ import {
 } from "@/lib/partner-filters";
 import SavedProfilesSection from "@/components/SavedProfilesSection";
 import { buildSavedProfileEntries } from "@/lib/saved-profile-entries";
+import {
+  PUBLIC_VISIBILITY_WHERE,
+  isPrivateProfile,
+  getAlwaysVisibleProfileIdSet,
+  canViewProfileWith,
+} from "@/lib/profile-visibility";
 
 export const dynamic = 'force-dynamic';
 
@@ -38,6 +44,8 @@ export default async function DiscoverMatches({ searchParams }) {
   if (!currentUser) return <div>Error loading profile.</div>;
 
   const isTempleAdmin = currentUser.role === USER_ROLES.TEMPLE_ADMIN;
+  // Private devotees cannot browse Discover; they only see temple-suggested profiles.
+  const isPrivateViewer = !isTempleAdmin && isPrivateProfile(currentUser);
 
   if (!canAccessMatchmaking(currentUser) && !isTempleAdmin) {
     const accessState = getMatchmakingAccessState(currentUser);
@@ -71,6 +79,7 @@ export default async function DiscoverMatches({ searchParams }) {
   const suggestedProfileIds = await getSuggestedProfileIdSet(currentUser.id);
   // "Not interested" profiles are hidden from this user's Discover only (one-way).
   const hiddenProfileIds = await getHiddenProfileIdSet(currentUser.id);
+  const alwaysVisibleIds = isTempleAdmin ? new Set() : await getAlwaysVisibleProfileIdSet(currentUser.id);
 
   // Tab counts exclude blocked users, matching what each list actually shows.
   const tabCounts = {
@@ -98,7 +107,9 @@ export default async function DiscoverMatches({ searchParams }) {
   if (view === 'hidden') {
     const hiddenResult = await getHiddenProfiles();
     const hiddenRows = hiddenResult.success ? hiddenResult.data : [];
-    const hiddenProfiles = hiddenRows.map((row) => ({
+    const hiddenProfiles = hiddenRows
+      .filter((row) => isTempleAdmin || canViewProfileWith(currentUser, row.hiddenProfile, alwaysVisibleIds))
+      .map((row) => ({
       hiddenRecordId: row.id,
       profile: row.hiddenProfile,
       age: getAge(row.hiddenProfile.dob),
@@ -120,10 +131,17 @@ export default async function DiscoverMatches({ searchParams }) {
   // Fetch public profiles only. Temple admins never appear in discover results.
   let potentialMatches = await prisma.user.findMany({
     where: {
-      id: { notIn: [currentUser.id, ...blockedUserIds, ...hiddenProfileIds] },
+      AND: [{ id: { notIn: [currentUser.id, ...blockedUserIds, ...hiddenProfileIds] } }],
       gender: { not: currentUser.gender },
       role: { not: USER_ROLES.TEMPLE_ADMIN },
       verificationStatus: VERIFICATION_STATUSES.TEMPLE_VERIFIED,
+      // Private profiles are hidden from Discover, except ones the temple suggested to this viewer.
+      // A private viewer sees only temple-suggested profiles.
+      ...(isTempleAdmin
+        ? {}
+        : isPrivateViewer
+          ? { id: { in: [...suggestedProfileIds] } }
+          : { OR: [PUBLIC_VISIBILITY_WHERE, { id: { in: [...suggestedProfileIds] } }] }),
     },
     select: {
       id: true,
@@ -167,8 +185,9 @@ export default async function DiscoverMatches({ searchParams }) {
 
   // Saved partner filters (Must match / Preferred). Temple admins browse unfiltered.
   const partnerFilters = getPartnerFilters(currentUser.preferences);
-  const activeFilterCount = isTempleAdmin ? 0 : countActiveFilters(partnerFilters, currentUser);
-  const evaluatePartnerFilters = isTempleAdmin ? null : createPartnerFilterEvaluator(partnerFilters, currentUser);
+  const skipPartnerFilters = isTempleAdmin || isPrivateViewer;
+  const activeFilterCount = skipPartnerFilters ? 0 : countActiveFilters(partnerFilters, currentUser);
+  const evaluatePartnerFilters = skipPartnerFilters ? null : createPartnerFilterEvaluator(partnerFilters, currentUser);
 
   const filtered = potentialMatches
     .map((user) => {
@@ -182,7 +201,7 @@ export default async function DiscoverMatches({ searchParams }) {
     })
     .filter(({ match, filterResult }) => {
       if (filterResult.excluded) return false;
-      if (!isTempleAdmin && match.compatibility < partnerFilters.minCompatibility) return false;
+      if (!skipPartnerFilters && match.compatibility < partnerFilters.minCompatibility) return false;
       return true;
     })
     // More "Preferred" matches first, then by compatibility.
@@ -208,8 +227,15 @@ export default async function DiscoverMatches({ searchParams }) {
         </div>
       ) : null}
 
+      {isPrivateViewer ? (
+        <div role="status" className="mb-4 rounded-2xl border border-[#C9A961]/40 bg-[#FFF7E6] px-4 py-3 text-sm text-[#3E2C22]">
+          Your profile is private, so Discover shows only profiles suggested to you by the temple authorities.{' '}
+          <Link href="/dashboard/profile" className="text-[#9B2335] hover:underline">Change visibility</Link>
+        </div>
+      ) : null}
+
       {/* Saved partner preferences (Must match / Preferred / No preference) */}
-      {!isTempleAdmin ? (
+      {!skipPartnerFilters ? (
         <details className="sacred-card rounded-2xl mb-4 group" open={params.filters === 'saved' || undefined}>
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
             <div>
@@ -241,7 +267,9 @@ export default async function DiscoverMatches({ searchParams }) {
       ) : null}
 
       <div className="mb-4 text-sm text-[#6B5B4F]">
-        Showing {filtered.length} spiritually compatible devotees
+        {isPrivateViewer
+          ? `Showing ${filtered.length} temple-suggested ${filtered.length === 1 ? 'profile' : 'profiles'}`
+          : `Showing ${filtered.length} spiritually compatible devotees`}
       </div>
 
       {filtered.length > 0 ? (
@@ -264,7 +292,9 @@ export default async function DiscoverMatches({ searchParams }) {
         </div>
       ) : (
         <div className="sacred-card p-8 rounded-2xl text-center">
-          <p className="text-[#6B5B4F]">No matches found with current filters. Try switching some partner preferences from &ldquo;Must match&rdquo; to &ldquo;Preferred&rdquo;, or lowering the minimum compatibility.</p>
+          <p className="text-[#6B5B4F]">{isPrivateViewer
+            ? 'The temple authorities have not suggested any profiles to you yet. Suggestions will appear here and in your notifications.'
+            : <>No matches found with current filters. Try switching some partner preferences from &ldquo;Must match&rdquo; to &ldquo;Preferred&rdquo;, or lowering the minimum compatibility.</>}</p>
         </div>
       )}
     </div>

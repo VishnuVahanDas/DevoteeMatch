@@ -100,6 +100,11 @@ model User {
   // Verification
   verificationStatus String? @default("pending") // pending, verified, trusted, temple_verified
 
+  // Profile visibility chosen by the devotee: public | private (lib/profile-visibility.js).
+  // Private profiles are hidden from Discover and can only browse temple suggestions;
+  // existing connections are unaffected.
+  profileVisibility String @default("public")
+
   // Admin-controlled messaging access (independent of verification/blocks)
   messagingDisabled       Boolean   @default(false)
   messagingDisabledReason String?   @db.Text
