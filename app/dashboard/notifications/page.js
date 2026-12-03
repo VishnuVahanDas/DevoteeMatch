@@ -3,9 +3,45 @@ import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Bell } from "lucide-react";
+import { Bell, ShieldCheck, FilePenLine, Flag } from "lucide-react";
 import { getMyNotifications, markNotificationRead } from "@/lib/notification-actions";
 import NotificationsList from "@/components/NotificationsList";
+import { USER_ROLES } from "@/lib/verification";
+import { getAdminAttentionCounts } from "@/lib/attention-counts";
+
+const ADMIN_ATTENTION_ITEMS = [
+  { key: "reviews", href: "/dashboard/admin", icon: ShieldCheck, label: (n) => `${n} ${n === 1 ? "profile is" : "profiles are"} waiting for temple review` },
+  { key: "changes", href: "/dashboard/admin/changes", icon: FilePenLine, label: (n) => `${n} ${n === 1 ? "devotee has" : "devotees have"} profile changes to approve` },
+  { key: "reports", href: "/dashboard/admin/reports", icon: Flag, label: (n) => `${n} ${n === 1 ? "report needs" : "reports need"} review` },
+];
+
+function AdminAttention({ counts }) {
+  const items = ADMIN_ATTENTION_ITEMS.filter((item) => counts[item.key] > 0);
+
+  return (
+    <section className="mb-8">
+      <h2 className="text-xs uppercase tracking-[2px] text-[#9B2335] mb-3">Waiting for review</h2>
+      {items.length === 0 ? (
+        <div className="sacred-card p-5 rounded-2xl text-sm text-[#6B5B4F]">Nothing is waiting for review right now.</div>
+      ) : (
+        <ul className="space-y-3">
+          {items.map(({ key, href, icon: Icon, label }) => (
+            <li key={key}>
+              <Link
+                href={href}
+                className="sacred-card flex items-center gap-4 p-5 rounded-2xl border-l-4 border-[#9B2335] hover:bg-[#FDF8F0]"
+              >
+                <Icon size={20} className="text-[#9B2335] shrink-0" />
+                <span className="flex-1 font-medium">{label(counts[key])}</span>
+                <span className="text-sm text-[#9B2335]">Open →</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -45,6 +81,12 @@ export default async function NotificationsPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect('/login');
 
+  const viewer = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { role: true },
+  });
+  const adminCounts = viewer?.role === USER_ROLES.TEMPLE_ADMIN ? await getAdminAttentionCounts() : null;
+
   const result = await getMyNotifications();
   const notifications = result.success ? await attachLinks(result.data) : [];
 
@@ -57,6 +99,8 @@ export default async function NotificationsPage() {
         </div>
         <Link href="/dashboard" className="text-sm text-[#9B2335] hover:underline">← Back to Overview</Link>
       </div>
+
+      {adminCounts ? <AdminAttention counts={adminCounts} /> : null}
 
       {!result.success ? (
         <div className="sacred-card p-8 rounded-2xl text-center">

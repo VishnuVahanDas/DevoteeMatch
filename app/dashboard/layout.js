@@ -6,6 +6,7 @@ import DashboardShell from "@/components/DashboardShell";
 import PresenceProvider from "@/components/PresenceProvider";
 import { USER_ROLES, canAccessMatchmaking, getMatchmakingAccessState } from "@/lib/verification";
 import { getUnreadNotificationCount } from "@/lib/notification-actions";
+import { getAdminAttentionCounts, getMemberAttentionCounts } from "@/lib/attention-counts";
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +37,15 @@ export default async function DashboardLayout({ children }) {
   const isTempleAdmin = currentUser.role === USER_ROLES.TEMPLE_ADMIN;
   const canBrowseMatches = canAccessMatchmaking(currentUser);
   const accessState = getMatchmakingAccessState(currentUser);
-  const unreadNotificationCount = await getUnreadNotificationCount();
+  const [unreadNotifications, adminCounts, memberCounts] = await Promise.all([
+    getUnreadNotificationCount(),
+    isTempleAdmin ? getAdminAttentionCounts() : null,
+    canBrowseMatches ? getMemberAttentionCounts(currentUser.id) : null,
+  ]);
+
+  // For temple authorities the bell also counts pending review work, which is
+  // listed under "Waiting for review" on the notifications page.
+  const unreadNotificationCount = unreadNotifications + (adminCounts?.total || 0);
 
   const navItems = [
     { href: "/dashboard", label: "Overview", icon: "LayoutDashboard" },
@@ -48,15 +57,15 @@ export default async function DashboardLayout({ children }) {
     navItems.push(
       { href: "/dashboard/discover", label: "Discover Matches", icon: "Search" },
       { href: "/dashboard/saved", label: "Saved Profiles", icon: "Bookmark" },
-      { href: "/dashboard/requests", label: "Connection Requests", icon: "Heart" },
-      { href: "/dashboard/messages", label: "Messages", icon: "MessageCircle" },
+      { href: "/dashboard/requests", label: "Connection Requests", icon: "Heart", badge: memberCounts?.requests },
+      { href: "/dashboard/messages", label: "Messages", icon: "MessageCircle", badge: memberCounts?.messages },
     );
   }
 
   if (isTempleAdmin) {
-    navItems.push({ href: "/dashboard/admin", label: "Temple Review", icon: "ShieldCheck" });
-    navItems.push({ href: "/dashboard/admin/changes", label: "Profile Changes", icon: "FilePenLine" });
-    navItems.push({ href: "/dashboard/admin/reports", label: "Reports", icon: "Flag" });
+    navItems.push({ href: "/dashboard/admin", label: "Temple Review", icon: "ShieldCheck", badge: adminCounts.reviews });
+    navItems.push({ href: "/dashboard/admin/changes", label: "Profile Changes", icon: "FilePenLine", badge: adminCounts.changes });
+    navItems.push({ href: "/dashboard/admin/reports", label: "Reports", icon: "Flag", badge: adminCounts.reports });
     navItems.push({ href: "/dashboard/admin/interactions", label: "Interactions", icon: "Users" });
     navItems.push({ href: "/dashboard/admin/authorities", label: "Temple Authorities", icon: "UserCog" });
     navItems.push({ href: "/dashboard/admin/site", label: "Site Status", icon: "Rocket" });

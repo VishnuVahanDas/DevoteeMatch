@@ -87,7 +87,15 @@ export default function DashboardShell({
                 className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium hover:bg-[#FDF8F0] text-[#3F2A1E] mb-1"
               >
                 <Icon size={18} className="text-[#9B2335]" />
-                {item.label}
+                <span className="flex-1">{item.label}</span>
+                {item.badge > 0 ? (
+                  <span
+                    className="inline-flex items-center justify-center min-w-[22px] h-[22px] rounded-full bg-[#9B2335] px-1.5 text-[11px] font-semibold text-white"
+                    aria-label={`${item.badge} waiting`}
+                  >
+                    {item.badge > 99 ? '99+' : item.badge}
+                  </span>
+                ) : null}
               </Link>
             );
           })}
