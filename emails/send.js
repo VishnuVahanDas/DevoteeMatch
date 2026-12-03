@@ -224,14 +224,22 @@ export async function sendTempleAuthorityInviteEmail({ to, url, name }) {
   });
 }
 
+const COMPLETE_PROFILE_REMINDER_SUBJECT = "Please complete your DevoteeMatch profile";
+
 export async function sendCompleteProfileReminderEmail({ to, name, url, missing, note, emailConfirmed }) {
   await sendEmail({
     to,
-    subject: "Please complete your DevoteeMatch profile",
+    subject: COMPLETE_PROFILE_REMINDER_SUBJECT,
     react: CompleteProfileReminderEmail({ name, url, missing, note, emailConfirmed }),
     url,
     type: "profile-reminder",
   });
+}
+
+/** Renders the reminder exactly as it would be sent, for the admin preview. */
+export async function renderCompleteProfileReminderEmail({ name, url, missing, note, emailConfirmed }) {
+  const html = await render(CompleteProfileReminderEmail({ name, url, missing, note, emailConfirmed }));
+  return { subject: COMPLETE_PROFILE_REMINDER_SUBJECT, html };
 }
 
 export async function sendPendingApprovalEmail({ to, name }) {

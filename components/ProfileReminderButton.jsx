@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Mail } from "lucide-react";
-import { sendProfileCompletionReminder } from "@/lib/profile-reminder-actions";
+import { sendProfileCompletionReminder, previewProfileCompletionReminder } from "@/lib/profile-reminder-actions";
+import EmailPreviewDialog from "@/components/EmailPreviewDialog";
 
 const sentFormatter = new Intl.DateTimeFormat("en-IN", {
   dateStyle: "medium",
@@ -20,6 +21,23 @@ export default function ProfileReminderButton({ profileId, profileName, lastSent
   const [sentAt, setSentAt] = useState(lastSentAt);
   const [onCooldown, setOnCooldown] = useState(initialCooldown);
   const [isPending, startTransition] = useTransition();
+  const [preview, setPreview] = useState(null);
+  const [isPreviewing, startPreview] = useTransition();
+  const closePreview = useCallback(() => setPreview(null), []);
+
+  function showPreview() {
+    const formData = new FormData();
+    formData.set("profileId", profileId);
+    formData.set("note", note);
+    startPreview(async () => {
+      const result = await previewProfileCompletionReminder(formData);
+      if (!result?.success) {
+        toast.error(result?.error || "Could not load the preview.");
+        return;
+      }
+      setPreview(result);
+    });
+  }
 
   const sentDate = sentAt ? new Date(sentAt) : null;
 
@@ -87,8 +105,17 @@ export default function ProfileReminderButton({ profileId, profileName, lastSent
               Cancel
             </button>
           </div>
+          <button
+            type="button"
+            onClick={showPreview}
+            disabled={isPreviewing}
+            className="mt-2 w-full text-center text-xs font-medium text-[#9B2335] hover:underline disabled:opacity-60"
+          >
+            {isPreviewing ? "Loading preview…" : "Preview email"}
+          </button>
         </div>
       )}
+      <EmailPreviewDialog preview={preview} onClose={closePreview} />
       {sentDate ? (
         <p className="text-center text-[11px] text-[#6B5B4F]">
           Last reminder: {sentFormatter.format(sentDate)}

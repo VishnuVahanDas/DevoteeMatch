@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Mail } from "lucide-react";
-import { sendProfileCompletionReminderToAll } from "@/lib/profile-reminder-actions";
+import { sendProfileCompletionReminderToAll, previewProfileCompletionReminder } from "@/lib/profile-reminder-actions";
+import EmailPreviewDialog from "@/components/EmailPreviewDialog";
 
 // "Remind everyone" card on Temple Review: emails every devotee who is not
 // approved yet, skipping anyone already reminded in the last 24 hours.
@@ -12,8 +13,27 @@ export default function BulkProfileReminder({ totalUnapproved, readyNow }) {
   const router = useRouter();
   const [note, setNote] = useState("");
   const [isPending, startTransition] = useTransition();
+  const [preview, setPreview] = useState(null);
+  const [isPreviewing, startPreview] = useTransition();
+  const closePreview = useCallback(() => setPreview(null), []);
 
   if (totalUnapproved === 0) return null;
+
+  function showPreview() {
+    const formData = new FormData();
+    formData.set("note", note);
+    startPreview(async () => {
+      const result = await previewProfileCompletionReminder(formData);
+      if (!result?.success) {
+        toast.error(result?.error || "Could not load the preview.");
+        return;
+      }
+      setPreview({
+        ...result,
+        caption: "Example for one devotee. Each devotee gets their own name and missing items.",
+      });
+    });
+  }
 
   function sendAll() {
     if (!window.confirm(`Send the "complete your profile" email to ${readyNow} devotee${readyNow === 1 ? "" : "s"} now?`)) {
@@ -73,8 +93,18 @@ export default function BulkProfileReminder({ totalUnapproved, readyNow }) {
             <Mail size={16} />
             {isPending ? "Sending…" : `Send to ${readyNow} devotee${readyNow === 1 ? "" : "s"}`}
           </button>
+
+          <button
+            type="button"
+            onClick={showPreview}
+            disabled={isPreviewing}
+            className="mt-3 ml-3 inline-flex items-center gap-2 rounded-full border border-[#E8DFD0] px-6 py-3 text-sm font-medium hover:bg-[#FDF8F0] disabled:opacity-60"
+          >
+            {isPreviewing ? "Loading preview…" : "Preview email"}
+          </button>
         </div>
       </div>
+      <EmailPreviewDialog preview={preview} onClose={closePreview} />
     </section>
   );
 }
