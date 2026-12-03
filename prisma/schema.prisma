@@ -105,6 +105,10 @@ model User {
   messagingDisabledReason String?   @db.Text
   messagingDisabledAt     DateTime?
 
+  // When a temple authority last emailed this devotee asking them to complete
+  // their profile (lib/profile-reminder-actions.js). Used to avoid repeat emails.
+  profileReminderSentAt   DateTime?
+
   lastSeen      DateTime  @default(now())
 
   createdAt     DateTime  @default(now())

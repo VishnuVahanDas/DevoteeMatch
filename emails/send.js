@@ -4,6 +4,7 @@ import { render } from "@react-email/render";
 import VerificationEmail from "./templates/verification-email.jsx";
 import ResetPasswordEmail from "./templates/reset-password-email.jsx";
 import TempleAuthorityInviteEmail from "./templates/temple-authority-invite-email.jsx";
+import CompleteProfileReminderEmail from "./templates/complete-profile-reminder-email.jsx";
 import PendingApprovalEmail from "./templates/pending-approval-email.jsx";
 import ProfileApprovedEmail from "./templates/profile-approved-email.jsx";
 import ProfileSuggestionEmail from "./templates/profile-suggestion-email.jsx";
@@ -220,6 +221,16 @@ export async function sendTempleAuthorityInviteEmail({ to, url, name }) {
     react: TempleAuthorityInviteEmail({ url, name }),
     url,
     type: "reset",
+  });
+}
+
+export async function sendCompleteProfileReminderEmail({ to, name, url, missing, note, emailConfirmed }) {
+  await sendEmail({
+    to,
+    subject: "Please complete your DevoteeMatch profile",
+    react: CompleteProfileReminderEmail({ name, url, missing, note, emailConfirmed }),
+    url,
+    type: "profile-reminder",
   });
 }
 

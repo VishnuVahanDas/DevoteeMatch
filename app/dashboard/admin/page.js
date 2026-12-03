@@ -13,6 +13,8 @@ import PermanentDeleteProfileForm from "@/components/PermanentDeleteProfileForm"
 import MarkUnverifiedProfileForm from "@/components/MarkUnverifiedProfileForm";
 import MessagingAccessControl from "@/components/MessagingAccessControl";
 import DownloadProfilePdfButton from "@/components/DownloadProfilePdfButton";
+import ProfileReminderButton from "@/components/ProfileReminderButton";
+import { getProfileCompleteness, isProfileReminderOnCooldown } from "@/lib/profile-completeness";
 import FullQuestionnaireDetails, { InfoPill } from "@/components/FullQuestionnaireDetails";
 import { getQuestionnaireSections } from "@/lib/profile-questionnaire";
 import LastSeenBadge from "@/components/LastSeenBadge";
@@ -93,6 +95,9 @@ export default async function TempleReviewPage({ searchParams }) {
       messagingDisabled: true,
       messagingDisabledReason: true,
       messagingDisabledAt: true,
+      education: true,
+      profession: true,
+      profileReminderSentAt: true,
     },
   });
 
@@ -344,6 +349,9 @@ function ProfileCard({ profile }) {
     .join(' • ') || 'Unknown location';
   const statusMeta = STATUS_META[profile.verificationStatus] || STATUS_META[VERIFICATION_STATUSES.PENDING];
   const StatusIcon = statusMeta.icon;
+  const isApproved = profile.verificationStatus === VERIFICATION_STATUSES.TEMPLE_VERIFIED;
+  const completeness = isApproved ? null : getProfileCompleteness(profile);
+  const reminderOnCooldown = isProfileReminderOnCooldown(profile.profileReminderSentAt);
 
   return (
     <div className="sacred-card p-6 rounded-2xl">
@@ -371,6 +379,14 @@ function ProfileCard({ profile }) {
                 {getAge(profile.dob)} years old • {locationLine} • {profile.gender}
               </p>
               <LastSeenBadge date={profile.lastSeen} className="text-xs text-[#6B5B4F]/70 mt-1 block" />
+              {completeness ? (
+                <p className="mt-2 text-xs text-[#6B5B4F]">
+                  <span className={`font-semibold ${completeness.percent < 60 ? 'text-[#9B5B17]' : 'text-[#16794C]'}`}>
+                    Profile {completeness.percent}% complete
+                  </span>
+                  {completeness.missing.length > 0 ? ` • Missing: ${completeness.missing.join(', ')}` : ''}
+                </p>
+              ) : null}
             </div>
 
             <div className="shrink-0 flex flex-col items-stretch gap-2">
@@ -403,6 +419,15 @@ function ProfileCard({ profile }) {
               </Link>
 
               <DownloadProfilePdfButton profileId={profile.id} profileName={profile.name} />
+
+              {!isApproved ? (
+                <ProfileReminderButton
+                  profileId={profile.id}
+                  profileName={profile.name}
+                  lastSentAt={profile.profileReminderSentAt ? profile.profileReminderSentAt.toISOString() : null}
+                  onCooldown={reminderOnCooldown}
+                />
+              ) : null}
 
               <SuggestProfileButton
                 profileId={profile.id}
