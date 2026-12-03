@@ -41,7 +41,7 @@ export default function VerificationEmail({
           {/* Header / Brand */}
           <Section style={header}>
             <Text style={brand}>DevoteeMatch</Text>
-            <Text style={tagline}>by ISKCON Temple</Text>
+            <Text style={tagline}>by ISKCON Gorakhpur Grihastha Devotees</Text>
           </Section>
 
           <Heading style={h1}>{resolvedHeading}</Heading>

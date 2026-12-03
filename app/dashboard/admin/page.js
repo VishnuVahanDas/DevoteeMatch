@@ -14,6 +14,7 @@ import MarkUnverifiedProfileForm from "@/components/MarkUnverifiedProfileForm";
 import MessagingAccessControl from "@/components/MessagingAccessControl";
 import DownloadProfilePdfButton from "@/components/DownloadProfilePdfButton";
 import ProfileReminderButton from "@/components/ProfileReminderButton";
+import BulkProfileReminder from "@/components/BulkProfileReminder";
 import { getProfileCompleteness, isProfileReminderOnCooldown } from "@/lib/profile-completeness";
 import FullQuestionnaireDetails, { InfoPill } from "@/components/FullQuestionnaireDetails";
 import { getQuestionnaireSections } from "@/lib/profile-questionnaire";
@@ -120,6 +121,8 @@ export default async function TempleReviewPage({ searchParams }) {
   ]).size;
 
   const totalReviewable = readyProfiles.length;
+  const unapprovedProfiles = [...pendingProfiles, ...readyProfiles];
+  const remindableNow = unapprovedProfiles.filter((p) => !isProfileReminderOnCooldown(p.profileReminderSentAt)).length;
   const pendingEmailCount = pendingProfiles.length;
   const approvedCount = publicProfiles.length;
 
@@ -240,6 +243,8 @@ export default async function TempleReviewPage({ searchParams }) {
         <StatCard icon={BadgeCheck} label="Already Public" value={approvedCount} />
         <StatCard icon={Clock3} label="Email Pending" value={pendingEmailCount} />
       </div>
+
+      <BulkProfileReminder totalUnapproved={unapprovedProfiles.length} readyNow={remindableNow} />
 
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-2xl font-semibold tracking-tight">Profiles</h2>

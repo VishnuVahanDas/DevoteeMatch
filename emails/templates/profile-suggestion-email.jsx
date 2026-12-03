@@ -23,7 +23,7 @@ export default function ProfileSuggestionEmail({ name = "Devotee", suggestedName
         <Container style={container}>
           <Section style={header}>
             <Text style={brand}>DevoteeMatch</Text>
-            <Text style={tagline}>by ISKCON Temple</Text>
+            <Text style={tagline}>by ISKCON Gorakhpur Grihastha Devotees</Text>
           </Section>
 
           <Heading style={h1}>A profile has been recommended for you, {name}</Heading>

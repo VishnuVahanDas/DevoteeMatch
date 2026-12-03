@@ -16,7 +16,7 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "DevoteeMatch by ISKCON Temple",
+  title: "DevoteeMatch by ISKCON Gorakhpur Grihastha Devotees",
   description: "Find your eternal companion in Krishna consciousness. A sacred matrimonial platform for sincere ISKCON devotees.",
   icons: {
     icon: "/favicon.ico",

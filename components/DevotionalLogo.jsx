@@ -55,8 +55,8 @@ export function DevotionalLogo({ size = "default", showTagline = false }) {
           DevoteeMatch
         </div>
         {showTagline && (
-          <div className="text-[10px] text-[#6B5B4F] -mt-1 tracking-[1.5px] font-medium">
-            BY ISKCON TEMPLE
+          <div className="text-[10px] leading-[1.35] text-[#6B5B4F] tracking-[1.2px] font-medium max-w-[12rem]">
+            BY ISKCON GORAKHPUR GRIHASTHA DEVOTEES
           </div>
         )}
       </div>

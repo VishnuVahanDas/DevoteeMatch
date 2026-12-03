@@ -29,7 +29,7 @@ export default function CompleteProfileReminderEmail({
         <Container style={container}>
           <Section style={header}>
             <Text style={brand}>DevoteeMatch</Text>
-            <Text style={tagline}>by ISKCON Temple</Text>
+            <Text style={tagline}>by ISKCON Gorakhpur Grihastha Devotees</Text>
           </Section>
 
           <Heading style={h1}>Hare Krishna, {name}</Heading>
