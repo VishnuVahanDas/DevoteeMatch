@@ -32,7 +32,7 @@ export default function CompleteProfileReminderEmail({
             <Text style={tagline}>by ISKCON Gorakhpur Grihastha Devotees</Text>
           </Section>
 
-          <Heading style={h1}>Hare Krishna, {name}</Heading>
+          <Heading style={h1}>Hare Kṛṣṇa, {name}</Heading>
 
           <Text style={text}>
             Thank you for joining DevoteeMatch. The temple team would like to review your profile, but some

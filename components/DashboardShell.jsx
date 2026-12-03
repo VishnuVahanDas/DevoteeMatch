@@ -19,6 +19,7 @@ import {
   Bell,
   Rocket,
   UserCog,
+  Mail,
   Menu,
   X,
 } from "lucide-react";
@@ -37,6 +38,7 @@ const NAV_ICONS = {
   Users,
   Rocket,
   UserCog,
+  Mail,
 };
 
 export default function DashboardShell({
@@ -126,7 +128,7 @@ export default function DashboardShell({
               <Menu size={18} />
             </button>
             <div className="text-sm text-[#6B5B4F] truncate">
-              Hare Krishna, <span className="font-medium text-[#3F2A1E]">{currentUser?.name?.split(" ")[0]}</span> 🙏
+              Hare Kṛṣṇa, <span className="font-medium text-[#3F2A1E]">{currentUser?.name?.split(" ")[0]}</span> 🙏
             </div>
           </div>
           <div className="flex items-center gap-3 sm:gap-4 text-sm shrink-0">

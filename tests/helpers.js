@@ -72,7 +72,7 @@ export async function login(page, { email, password }) {
 
   // Wait for successful dashboard load
   await page.waitForURL(/\/dashboard/);
-  await page.getByText(/Hare Krishna, /i).waitFor({ state: 'visible' });
+  await page.getByText(/Hare Kṛṣṇa, /i).waitFor({ state: 'visible' });
   // Ensure sidebar and sign out are ready for subsequent actions like logout
   await page.locator('aside').waitFor({ state: 'visible' });
 }

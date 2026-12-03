@@ -52,7 +52,7 @@ test.describe('Messaging - Critical Realtime + Sensitive Surfaces', () => {
       const input = page.getByTestId('message-input');
       await expect(input).toBeVisible();
 
-      const testMsg = `Hare Krishna from Playwright test at ${Date.now()}`;
+      const testMsg = `Hare Kṛṣṇa from Playwright test at ${Date.now()}`;
 
       await input.fill(testMsg);
       await page.getByTestId('send-message').click();
@@ -88,7 +88,7 @@ test.describe('Messaging Fuzz & Security', () => {
     await login(page, TEST_USERS.male);
     await page.goto('/dashboard/messages');
 
-    const longMsg = 'Hare Krishna '.repeat(200); // ~2600 chars
+    const longMsg = 'Hare Kṛṣṇa '.repeat(200); // ~2600 chars
 
     const firstConv = page.locator('a[href*="/dashboard/messages?connectionId="]').first();
     if (await firstConv.isVisible()) {

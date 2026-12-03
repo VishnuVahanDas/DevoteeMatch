@@ -21,7 +21,7 @@ export const DARSHAN = {
 };
 
 export const DEDICATION = {
-  eyebrow: "Hare Krishna",
+  eyebrow: "Hare Kṛṣṇa",
   opening: "By the causeless mercy of",
   deities: "Sri Sri Gaura-Nitai",
   and: "and the blessings of",
@@ -35,7 +35,7 @@ export const DEDICATION = {
   vaishnavaPranamaMeaning:
     "I offer my respectful obeisances unto all the Vaishnava devotees of the Lord. They are just like desire trees who can fulfill the desires of everyone, and they are full of compassion for the fallen conditioned souls.",
   mahamantra: [
-    "Hare Krishna Hare Krishna Krishna Krishna Hare Hare",
+    "Hare Kṛṣṇa Hare Kṛṣṇa Kṛṣṇa Kṛṣṇa Hare Hare",
     "Hare Rama Hare Rama Rama Rama Hare Hare",
   ],
 };

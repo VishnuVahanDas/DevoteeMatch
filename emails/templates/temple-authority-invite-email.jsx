@@ -26,7 +26,7 @@ export default function TempleAuthorityInviteEmail({ url, name = "Prabhu" }) {
             <Text style={tagline}>by ISKCON Gorakhpur Grihastha Devotees</Text>
           </Section>
 
-          <Heading style={h1}>Hare Krishna, {name}</Heading>
+          <Heading style={h1}>Hare Kṛṣṇa, {name}</Heading>
 
           <Text style={text}>
             You have been added as a temple authority on DevoteeMatch. Temple authorities

@@ -32,7 +32,7 @@ test.describe('Authentication - Critical & Sensitive Paths', () => {
 
   test('login with valid seeded credentials succeeds and lands on dashboard', async ({ page }) => {
     await login(page, TEST_USERS.male);
-    await expect(page.getByText(/Hare Krishna, Radhe/i)).toBeVisible();
+    await expect(page.getByText(/Hare Kṛṣṇa, Radhe/i)).toBeVisible();
     await expect(page.locator('aside')).toContainText(/overview/i);
   });
 

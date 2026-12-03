@@ -172,113 +172,171 @@ export async function sendEmail({ to, subject, react, url, type }) {
   console.log("ℹ️  No email transport configured. Email content logged above.");
 }
 
-export async function sendVerificationEmail({ to, url, name }) {
-  await sendEmail({
-    to,
-    subject: "Verify your email for DevoteeMatch",
-    react: VerificationEmail({ url, name }),
-    url,
+// ---------------------------------------------------------------------------
+// Email catalogue. Each entry builds the subject and content of one email from
+// its props. The send* functions below and the admin preview page
+// (/dashboard/admin/emails) both use these builders, so a preview always
+// matches what is actually sent.
+// ---------------------------------------------------------------------------
+
+const REMINDER_SUBJECT = "Please complete your DevoteeMatch profile";
+
+export const EMAIL_CATALOG = {
+  verification: {
+    label: "Confirm email (signup)",
+    sentWhen: "Right after a devotee signs up, and when they ask to resend it.",
     type: "verification",
-  });
+    build: ({ url, name }) => ({
+      subject: "Verify your email for DevoteeMatch",
+      react: VerificationEmail({ url, name }),
+    }),
+  },
+  emailChange: {
+    label: "Confirm new email address",
+    sentWhen: "When someone changes their email in Account Management.",
+    type: "email-change-verification",
+    build: ({ url, name }) => ({
+      subject: "Confirm your new email address for DevoteeMatch",
+      react: VerificationEmail({
+        url,
+        name,
+        previewText: "Confirm the new email address for your DevoteeMatch account",
+        heading: `Confirm your new email, ${name}`,
+        introText:
+          "A change of email address was requested from your DevoteeMatch account. To confirm this " +
+          "new address, please verify it below. Your current email stays active until you do.",
+        buttonLabel: "Confirm New Email Address",
+        footerNote:
+          "If you did not request this change, you can safely ignore this email and your current " +
+          "email address will remain unchanged. This link will expire in 1 hour for your security.",
+      }),
+    }),
+  },
+  pendingApproval: {
+    label: "Application under review",
+    sentWhen: "After a devotee confirms their email; their profile now waits for temple review.",
+    type: "pending-approval",
+    build: ({ name }) => ({
+      subject: "Your DevoteeMatch application is under review",
+      react: PendingApprovalEmail({ name }),
+    }),
+  },
+  completeProfileReminder: {
+    label: "Please complete your profile",
+    sentWhen: "When a temple authority sends a reminder from Temple Review.",
+    type: "profile-reminder",
+    build: ({ name, url, missing, note, emailConfirmed }) => ({
+      subject: REMINDER_SUBJECT,
+      react: CompleteProfileReminderEmail({ name, url, missing, note, emailConfirmed }),
+    }),
+  },
+  profileApproved: {
+    label: "Profile approved",
+    sentWhen: "When a temple authority approves a profile.",
+    type: "profile-approved",
+    build: ({ name, url }) => ({
+      subject: "Your DevoteeMatch profile has been approved",
+      react: ProfileApprovedEmail({ name, url }),
+    }),
+  },
+  profileChangesApproved: {
+    label: "Profile changes approved",
+    sentWhen: "When a temple authority approves edits a verified devotee made.",
+    type: "profile-changes-approved",
+    build: ({ name, reason, url }) => ({
+      subject: "Your DevoteeMatch profile changes are live",
+      react: ProfileChangesReviewedEmail({ name, approved: true, reason, url }),
+    }),
+  },
+  profileChangesRejected: {
+    label: "Profile changes not approved",
+    sentWhen: "When a temple authority rejects edits; includes the reason they gave.",
+    type: "profile-changes-rejected",
+    build: ({ name, reason, url }) => ({
+      subject: "Your DevoteeMatch profile changes were not approved",
+      react: ProfileChangesReviewedEmail({ name, approved: false, reason, url }),
+    }),
+  },
+  profileSuggestion: {
+    label: "Recommended profile",
+    sentWhen: "When a temple authority suggests a profile to a devotee.",
+    type: "profile-suggestion",
+    build: ({ name, suggestedName, url }) => ({
+      subject: "The temple has recommended a profile for you",
+      react: ProfileSuggestionEmail({ name, suggestedName, url }),
+    }),
+  },
+  resetPassword: {
+    label: "Reset password",
+    sentWhen: 'When anyone uses "Forgot password".',
+    type: "reset",
+    build: ({ url, name }) => ({
+      subject: "Reset your DevoteeMatch password",
+      react: ResetPasswordEmail({ url, name }),
+    }),
+  },
+  templeAuthorityInvite: {
+    label: "Temple authority invite",
+    sentWhen: "When a temple authority adds a new temple authority.",
+    type: "reset",
+    build: ({ url, name }) => ({
+      subject: "You've been added as a DevoteeMatch temple authority",
+      react: TempleAuthorityInviteEmail({ url, name }),
+    }),
+  },
+};
+
+async function sendFromCatalog(key, { to, ...props }) {
+  const entry = EMAIL_CATALOG[key];
+  const { subject, react } = entry.build(props);
+  await sendEmail({ to, subject, react, url: props.url, type: entry.type });
+}
+
+/** Renders any catalogue email to HTML without sending it (admin previews). */
+export async function renderEmailPreview(key, props) {
+  const entry = EMAIL_CATALOG[key];
+  if (!entry) throw new Error(`Unknown email: ${key}`);
+  const { subject, react } = entry.build(props);
+  return { subject, html: await render(react) };
+}
+
+export async function sendVerificationEmail({ to, url, name }) {
+  await sendFromCatalog("verification", { to, url, name });
 }
 
 export async function sendEmailChangeVerificationEmail({ to, url, name }) {
-  await sendEmail({
-    to,
-    subject: "Confirm your new email address for DevoteeMatch",
-    react: VerificationEmail({
-      url,
-      name,
-      previewText: "Confirm the new email address for your DevoteeMatch account",
-      heading: `Confirm your new email, ${name}`,
-      introText:
-        "A change of email address was requested from your DevoteeMatch account. To confirm this " +
-        "new address, please verify it below. Your current email stays active until you do.",
-      buttonLabel: "Confirm New Email Address",
-      footerNote:
-        "If you did not request this change, you can safely ignore this email and your current " +
-        "email address will remain unchanged. This link will expire in 1 hour for your security.",
-    }),
-    url,
-    type: "email-change-verification",
-  });
+  await sendFromCatalog("emailChange", { to, url, name });
 }
 
 export async function sendResetPasswordEmail({ to, url, name }) {
-  await sendEmail({
-    to,
-    subject: "Reset your DevoteeMatch password",
-    react: ResetPasswordEmail({ url, name }),
-    url,
-    type: "reset",
-  });
+  await sendFromCatalog("resetPassword", { to, url, name });
 }
 
 export async function sendTempleAuthorityInviteEmail({ to, url, name }) {
-  await sendEmail({
-    to,
-    subject: "You've been added as a DevoteeMatch temple authority",
-    react: TempleAuthorityInviteEmail({ url, name }),
-    url,
-    type: "reset",
-  });
+  await sendFromCatalog("templeAuthorityInvite", { to, url, name });
 }
 
-const COMPLETE_PROFILE_REMINDER_SUBJECT = "Please complete your DevoteeMatch profile";
-
 export async function sendCompleteProfileReminderEmail({ to, name, url, missing, note, emailConfirmed }) {
-  await sendEmail({
-    to,
-    subject: COMPLETE_PROFILE_REMINDER_SUBJECT,
-    react: CompleteProfileReminderEmail({ name, url, missing, note, emailConfirmed }),
-    url,
-    type: "profile-reminder",
-  });
+  await sendFromCatalog("completeProfileReminder", { to, name, url, missing, note, emailConfirmed });
 }
 
 /** Renders the reminder exactly as it would be sent, for the admin preview. */
 export async function renderCompleteProfileReminderEmail({ name, url, missing, note, emailConfirmed }) {
-  const html = await render(CompleteProfileReminderEmail({ name, url, missing, note, emailConfirmed }));
-  return { subject: COMPLETE_PROFILE_REMINDER_SUBJECT, html };
+  return renderEmailPreview("completeProfileReminder", { name, url, missing, note, emailConfirmed });
 }
 
 export async function sendPendingApprovalEmail({ to, name }) {
-  await sendEmail({
-    to,
-    subject: "Your DevoteeMatch application is under review",
-    react: PendingApprovalEmail({ name }),
-    type: "pending-approval",
-  });
+  await sendFromCatalog("pendingApproval", { to, name });
 }
 
 export async function sendProfileApprovedEmail({ to, name, url }) {
-  await sendEmail({
-    to,
-    subject: "Your DevoteeMatch profile has been approved",
-    react: ProfileApprovedEmail({ name, url }),
-    url,
-    type: "profile-approved",
-  });
+  await sendFromCatalog("profileApproved", { to, name, url });
 }
 
 export async function sendProfileSuggestionEmail({ to, name, suggestedName, url }) {
-  await sendEmail({
-    to,
-    subject: "The temple has recommended a profile for you",
-    react: ProfileSuggestionEmail({ name, suggestedName, url }),
-    url,
-    type: "profile-suggestion",
-  });
+  await sendFromCatalog("profileSuggestion", { to, name, suggestedName, url });
 }
 
 export async function sendProfileChangesReviewedEmail({ to, name, approved, reason, url }) {
-  await sendEmail({
-    to,
-    subject: approved
-      ? "Your DevoteeMatch profile changes are live"
-      : "Your DevoteeMatch profile changes were not approved",
-    react: ProfileChangesReviewedEmail({ name, approved, reason, url }),
-    url,
-    type: approved ? "profile-changes-approved" : "profile-changes-rejected",
-  });
+  await sendFromCatalog(approved ? "profileChangesApproved" : "profileChangesRejected", { to, name, reason, url });
 }

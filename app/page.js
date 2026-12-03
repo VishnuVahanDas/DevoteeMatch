@@ -15,7 +15,7 @@ export default function LandingPage() {
           <div className="flex justify-center mb-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#E8DFD0] text-sm text-[#6B5B4F]">
               <LotusIcon size={16} className="text-[#FF7A1A]" />
-              Hare Krishna
+              Hare Kṛṣṇa
             </div>
           </div>
 

@@ -48,7 +48,7 @@ function LoginForm() {
 
         toast.error("The email or password you entered is incorrect. Please try again.");
       } else {
-        toast.success("Hare Krishna! Welcome back.");
+        toast.success("Hare Kṛṣṇa! Welcome back.");
         router.push(callbackUrl);
       }
     } catch (err) {

@@ -22,7 +22,7 @@ const mailOptions = {
   from: process.env.EMAIL_FROM,
   to: "recipient@example.com",
   subject: "Test Email from DevoteeMatch",
-  text: "Hare Krishna. Your server SMTP configuration is officially live and working!",
+  text: "Hare Kṛṣṇa. Your server SMTP configuration is officially live and working!",
 };
 
 transporter.sendMail(mailOptions, (error, info) => {

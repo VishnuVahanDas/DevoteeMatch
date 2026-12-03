@@ -68,6 +68,7 @@ export default async function DashboardLayout({ children }) {
     navItems.push({ href: "/dashboard/admin/reports", label: "Reports", icon: "Flag", badge: adminCounts.reports });
     navItems.push({ href: "/dashboard/admin/interactions", label: "Interactions", icon: "Users" });
     navItems.push({ href: "/dashboard/admin/authorities", label: "Temple Authorities", icon: "UserCog" });
+    navItems.push({ href: "/dashboard/admin/emails", label: "Emails", icon: "Mail" });
     navItems.push({ href: "/dashboard/admin/site", label: "Site Status", icon: "Rocket" });
   }
 

@@ -38,7 +38,7 @@ export default async function DashboardOverview() {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-1">
             <LotusIcon size={26} className="text-[#9B2335]" />
-            <span className="uppercase tracking-[2px] text-sm text-[#9B2335]">Hare Krishna</span>
+            <span className="uppercase tracking-[2px] text-sm text-[#9B2335]">Hare Kṛṣṇa</span>
           </div>
           <h1 className="text-4xl font-semibold tracking-tight">Welcome back, {currentUser.name.split(" ")[0]}.</h1>
         </div>
@@ -155,7 +155,7 @@ export default async function DashboardOverview() {
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-1">
           <LotusIcon size={26} className="text-[#9B2335]" />
-          <span className="uppercase tracking-[2px] text-sm text-[#9B2335]">Hare Krishna</span>
+          <span className="uppercase tracking-[2px] text-sm text-[#9B2335]">Hare Kṛṣṇa</span>
         </div>
         <h1 className="text-4xl font-semibold tracking-tight">Welcome back, {currentUser.name.split(" ")[0]}.</h1>
       </div>
