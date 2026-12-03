@@ -132,6 +132,8 @@ Potential verification methods:
 
 Verification status should be visible on profiles.
 
+**Re-review of edits (implemented):** once a profile is `temple_verified`, the live `User` columns always hold the temple-approved values. Edits to profile fields (anything `updateProfile` writes except partner preferences/filters) are stored as a pending `ProfileRevision` (`lib/profile-revision.js`, `lib/profile-revision-actions.js`) and new photos are saved with `ProfilePhoto.approved = false`. Others keep seeing the approved profile until a temple admin approves the changes at `/dashboard/admin/changes`; rejecting keeps the approved profile and emails the devotee the reason. Any public read of photos must filter on `approved: true`.
+
 Example statuses:
 
 * Pending
@@ -223,6 +225,8 @@ Subscription management should support (future):
 * Mark a profile back to unverified
 * Permanently delete a profile
 * Download a profile as PDF
+* Approve/reject edits that verified devotees make to their profiles (`/dashboard/admin/changes`)
+* Add, re-invite and remove temple authorities (`/dashboard/admin/authorities`, `lib/temple-authority-actions.js`). New authorities get an invite email and set their own password via the Better Auth reset flow; `lib/auth.js` sends invite wording when a temple admin has no password yet. Temple authority accounts are staff accounts, never matrimonial profiles, and every devotee-facing query must keep filtering `role: { not: "temple_admin" }`. The last authority cannot be removed or self-deleted.
 * All admin actions are audit-logged
 
 **Not yet implemented**: content moderation, a user-report review queue, subscription management, a platform analytics dashboard, and "featured profiles."
@@ -357,6 +361,15 @@ Always:
 * Sanitize inputs
 * Verify permissions server-side
 * Protect sensitive endpoints
+
+---
+
+## Test Accounts Rule
+
+* Only two test accounts may exist: `demo-male@test.dev` and `demo-female@test.dev`, created by `prisma/seed.js`. See "Demo / test accounts" in `README.md`.
+* Do NOT create any other test, dummy or fake users, connections or messages, whether through the seed, scripts, the signup UI or tests. This is especially important on the production database: the local `.env` may point at production.
+* Never recreate the retired `temple-admin@test.dev` account, or any other shared/test temple admin. Temple authorities are real people, added from `/dashboard/admin/authorities`.
+* Both demo profiles are public (`temple_verified`) and must always be visibly labelled DEMO / TEST (name, temple and bio), so that real devotees are never confused.
 
 ---
 

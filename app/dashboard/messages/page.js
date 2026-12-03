@@ -7,7 +7,7 @@ import MessageThread from "@/components/MessageThread";
 import { canAccessMatchmaking, getMatchmakingAccessState } from "@/lib/verification";
 import TempleAccessNotice from "@/components/TempleAccessNotice";
 import ViewProfileLink from "@/components/ViewProfileLink";
-import LastSeenBadge from "@/components/LastSeenBadge";
+import PresenceBadge from "@/components/PresenceBadge";
 import SeenTicks from "@/components/SeenTicks";
 import { markConversationSeen } from "@/lib/socket";
 import { toClientMessage } from "@/lib/message-format";
@@ -142,7 +142,7 @@ export default async function Messages({ searchParams }) {
                 >
                   <Link href={`/dashboard/messages?connectionId=${conn.id}`} className="block">
                     <div className="font-medium">{other.name}</div>
-                    <LastSeenBadge date={other.lastSeen} className="text-xs text-[#6B5B4F]/70 block" />
+                    <PresenceBadge userId={other.id} lastSeen={other.lastSeen} className="text-xs text-[#6B5B4F]/70 flex" />
                     <div className="text-xs text-[#6B5B4F] truncate flex items-center gap-1">
                       {lastMsg && lastMsg.senderId === userId && !lastMsg.deletedAt && (
                         <SeenTicks seen={Boolean(lastMsg.seenAt)} className={`shrink-0 ${lastMsg.seenAt ? 'text-sky-600' : 'text-[#6B5B4F]/60'}`} />
@@ -178,7 +178,7 @@ export default async function Messages({ searchParams }) {
                   </Link>
                   <div className="min-w-0">
                     <div className="font-medium truncate">Conversation with {otherUser.name}</div>
-                    <LastSeenBadge date={otherUser.lastSeen} className="text-xs text-[#6B5B4F]/70" />
+                    <PresenceBadge userId={otherUser.id} lastSeen={otherUser.lastSeen} />
                   </div>
                 </div>
                 <ViewProfileLink userId={otherUser.id} />

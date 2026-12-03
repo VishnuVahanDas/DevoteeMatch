@@ -35,6 +35,12 @@ enum SuggestionStatus {
   DISMISSED
 }
 
+enum ProfileRevisionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum NotificationType {
   PROFILE_SUGGESTION
 }
@@ -131,6 +137,10 @@ model User {
 
   notifications Notification[] @relation("UserNotifications")
 
+  // Edits made after temple verification wait here until a temple admin re-approves them
+  profileRevisions         ProfileRevision[] @relation("ProfileRevisions")
+  profileRevisionsReviewed ProfileRevision[] @relation("ProfileRevisionsReviewed")
+
   // Better Auth relations
   sessions            Session[]
   accounts            Account[]
@@ -223,10 +233,32 @@ model Notification {
   @@index([userId, createdAt])
 }
 
+// Changes a temple-verified user makes to reviewed profile fields. The live User
+// columns always hold the approved values; `changes` holds the proposed ones until
+// a temple admin approves (applied to User) or rejects them.
+model ProfileRevision {
+  id              String                @id @default(cuid())
+  userId          String
+  user            User                  @relation("ProfileRevisions", fields: [userId], references: [id], onDelete: Cascade)
+  status          ProfileRevisionStatus @default(PENDING)
+  changes         Json
+  rejectionReason String?               @db.Text
+  reviewedById    String?
+  reviewedBy      User?                 @relation("ProfileRevisionsReviewed", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt      DateTime?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  @@index([userId, status])
+  @@index([status, updatedAt])
+}
+
 model ProfilePhoto {
   id        String   @id @default(cuid())
   url       String   @db.Text
   isPrimary Boolean  @default(false)
+  // false = uploaded after temple verification and hidden from others until re-approved
+  approved  Boolean  @default(true)
   order     Int      @default(0)
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -235,6 +267,7 @@ model ProfilePhoto {
 
   @@index([userId, isPrimary])
   @@index([userId, order])
+  @@index([approved])
 }
 
 model Connection {
@@ -311,6 +344,18 @@ model Verification {
   expiresAt  DateTime
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+}
+
+// Single-row site switch (id = "site"). Until a temple admin presses Launch the
+// site shows only a coming-soon page; after launch, maintenanceMode closes it again.
+model SiteSetting {
+  id                 String    @id @default("site")
+  launched           Boolean   @default(false)
+  launchedAt         DateTime?
+  launchedById       String?
+  maintenanceMode    Boolean   @default(false)
+  maintenanceMessage String?   @db.Text
+  updatedAt          DateTime  @updatedAt
 }
 
 // --- end of models ---

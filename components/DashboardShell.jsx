@@ -13,9 +13,12 @@ import {
   ShieldCheck,
   Settings,
   Flag,
+  FilePenLine,
   Bookmark,
   Users,
   Bell,
+  Rocket,
+  UserCog,
   Menu,
   X,
 } from "lucide-react";
@@ -29,8 +32,11 @@ const NAV_ICONS = {
   ShieldCheck,
   Settings,
   Flag,
+  FilePenLine,
   Bookmark,
   Users,
+  Rocket,
+  UserCog,
 };
 
 export default function DashboardShell({

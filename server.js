@@ -15,6 +15,13 @@ const port = parseInt(process.env.PORT || "3000", 10);
 const dev = process.env.NODE_ENV !== "production";
 const baseURL = `http://127.0.0.1:${port}`;
 
+// After a Server Action calls redirect(), Next renders the target page by
+// fetching it with the user's cookies. Without this it fetches
+// http://<public host>/..., nginx 301s that to https, and fetch drops the
+// cookie on the cross-origin redirect — so the page renders logged-out and
+// the dashboard layout bounces the user to /login. Point it at this process.
+process.env.__NEXT_PRIVATE_ORIGIN ||= baseURL;
+
 // A raw http.Server is required so Socket.IO can attach directly to it —
 // App Router Route Handlers only expose a Web-standard Request (no `.socket`),
 // so Socket.IO can never be initialized lazily from within one. Next.js is

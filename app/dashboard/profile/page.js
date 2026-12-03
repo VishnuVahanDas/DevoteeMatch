@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import TempleAuthorityNameForm from "@/components/TempleAuthorityNameForm";
 import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
 import { updateProfile } from "@/lib/actions";
@@ -10,6 +11,8 @@ import RepeatableTable from "@/components/RepeatableTable";
 import PhotoGallery from "@/components/PhotoGallery";
 import InitiationFields from "@/components/InitiationFields";
 import PartnerFilterFields from "@/components/PartnerFilterFields";
+import { applyRevisionToUser } from "@/lib/profile-revision";
+import { withdrawProfileChanges } from "@/lib/profile-revision-actions";
 import {
   MARITAL_STATUS_OPTIONS,
   DIET_OPTIONS,
@@ -190,16 +193,24 @@ function TextAreaField({
   );
 }
 
+// Show a "changes not approved" notice for two weeks after the rejection.
+const REJECTION_NOTICE_MS = 14 * 24 * 60 * 60 * 1000;
+function isRecentRejection(reviewedAt) {
+  return Boolean(reviewedAt) && Date.now() - reviewedAt.getTime() < REJECTION_NOTICE_MS;
+}
+
 export default async function MyProfile({ searchParams }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return <div>Please log in.</div>;
 
   const params = await searchParams;
   const savedSuccess = params?.saved === '1';
+  const savedPending = params?.saved === 'pending';
+  const withdrawn = params?.withdrawn === '1';
   const errorMsg = params?.error === 'rate_limited' ? 'Too many updates. Please wait a moment.' :
                    params?.error === 'save_failed' ? 'Unable to save profile. Please try again.' : null;
 
-  const user = await prisma.user.findUnique({
+  const dbUser = await prisma.user.findUnique({
     where: { id: session.user.id },
     include: {
       profilePhotos: {
@@ -208,7 +219,24 @@ export default async function MyProfile({ searchParams }) {
     },
   });
 
-  if (!user) return <div>Error loading profile.</div>;
+  if (!dbUser) return <div>Error loading profile.</div>;
+
+  // The latest revision tells us whether edits are waiting for temple review
+  // (PENDING) or were recently turned down (REJECTED).
+  const latestRevision = await prisma.profileRevision.findFirst({
+    where: { userId: dbUser.id },
+    orderBy: { updatedAt: 'desc' },
+    select: { status: true, changes: true, rejectionReason: true, reviewedAt: true, updatedAt: true },
+  });
+  const pendingRevision = latestRevision?.status === 'PENDING' ? latestRevision : null;
+  const recentRejection = latestRevision?.status === 'REJECTED' && isRecentRejection(latestRevision.reviewedAt)
+    ? latestRevision
+    : null;
+  const pendingPhotoCount = dbUser.profilePhotos.filter((p) => !p.approved).length;
+
+  // Prefill the form with the pending values so the devotee keeps editing on
+  // top of what they already submitted, not the older approved profile.
+  const user = pendingRevision ? applyRevisionToUser(dbUser, pendingRevision.changes) : dbUser;
 
   const prefs = user.preferences || {};
   const questionnaire = prefs.profileQuestionnaire || {};
@@ -248,40 +276,58 @@ export default async function MyProfile({ searchParams }) {
 
         <div className="sacred-card p-6 rounded-2xl mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <div className="text-xs uppercase tracking-[2px] text-[#9B2335] mb-2">Verification Status</div>
-            <h2 className="text-xl font-semibold tracking-tight">{verificationLabel}</h2>
-            <p className="text-sm text-[#6B5B4F] mt-1">{verificationDescription}</p>
+            <div className="text-xs uppercase tracking-[2px] text-[#9B2335] mb-2">Account Type</div>
+            <h2 className="text-xl font-semibold tracking-tight">Temple authority</h2>
+            <p className="text-sm text-[#6B5B4F] mt-1">
+              This is a staff account, not a matrimonial profile. It is never shown in Discover or to devotees.
+            </p>
           </div>
-          <div className="inline-flex items-center rounded-full px-4 py-2 text-sm font-medium bg-[#EAF6EC] text-[#16794C]">
-            Public review account
+          <div className="inline-flex items-center rounded-full px-4 py-2 text-sm font-medium bg-[#F3EEF9] text-[#5B3B8C]">
+            Not visible to devotees
           </div>
+        </div>
+
+        <div className="sacred-card p-8 rounded-2xl mb-6">
+          <div className="text-xs uppercase tracking-[2px] text-[#9B2335] mb-2">Your Details</div>
+          <p className="text-sm text-[#6B5B4F] mb-5">
+            Signed in as <span className="font-medium text-[#3F2A1E]">{user.email}</span>. Change your email,
+            mobile number or password in{' '}
+            <Link href="/dashboard/account-management" className="text-[#9B2335] hover:underline">Account Management</Link>.
+          </p>
+          <TempleAuthorityNameForm name={user.name} />
         </div>
 
         <div className="sacred-card p-8 rounded-2xl">
-          <div className="text-xs uppercase tracking-[2px] text-[#9B2335] mb-2">Temple Admin</div>
-          <h2 className="text-2xl font-semibold tracking-tight">Profile questionnaire disabled</h2>
-          <p className="text-sm text-[#6B5B4F] mt-3 max-w-2xl leading-relaxed">
-            Temple admin accounts do not use the matrimonial profile questionnaire. Use the admin dashboard to review applicant profiles, verify devotees, and manage approvals.
+          <div className="text-xs uppercase tracking-[2px] text-[#9B2335] mb-2">Temple Tools</div>
+          <p className="text-sm text-[#6B5B4F] max-w-2xl leading-relaxed">
+            Review and approve devotee profiles, or add another temple authority.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/dashboard/admin" className="sacred-button sacred-button-primary px-6 py-3 rounded-full text-sm font-medium">
-              Open Admin Dashboard
+              Open Temple Review
             </Link>
-            <Link href="/dashboard" className="px-6 py-3 border border-[#E8DFD0] rounded-full text-sm hover:bg-[#FDF8F0]">
-              Back to Overview
+            <Link href="/dashboard/admin/authorities" className="px-6 py-3 border border-[#E8DFD0] rounded-full text-sm hover:bg-[#FDF8F0]">
+              Manage Temple Authorities
             </Link>
           </div>
         </div>
-
       </div>
     );
   }
 
   return (
     <div>
-      <div className="flex justify-between mb-6 gap-4">
+      <div className="flex flex-wrap items-center justify-between mb-6 gap-4">
         <h1 className="text-3xl font-semibold tracking-tight">My Profile</h1>
-        <Link href="/dashboard" className="text-sm text-[#9B2335] hover:underline">← Overview</Link>
+        <div className="flex items-center gap-4">
+          <Link
+            href="/dashboard/profile/preview"
+            className="px-4 py-2 border border-[#E8DFD0] rounded-full text-sm text-[#9B2335] hover:bg-[#FDF8F0]"
+          >
+            👁 View as others see it
+          </Link>
+          <Link href="/dashboard" className="text-sm text-[#9B2335] hover:underline">← Overview</Link>
+        </div>
       </div>
 
       <div className="sacred-card p-6 rounded-2xl mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -301,13 +347,68 @@ export default async function MyProfile({ searchParams }) {
         </div>
       ) : null}
 
+      {savedPending ? (
+        <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">
+          Changes saved and sent to the temple for review. Partner preferences are updated right away.
+        </div>
+      ) : null}
+
+      {withdrawn ? (
+        <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">
+          Your pending changes were withdrawn. Your approved profile is unchanged.
+        </div>
+      ) : null}
+
+      {isPublic && (pendingRevision || pendingPhotoCount > 0) ? (
+        <div className="mb-6 rounded-2xl border border-[#C9A961]/40 bg-[#FFF7E6] px-5 py-4 text-sm text-[#7A4A12] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3" role="status">
+          <div>
+            <p className="font-medium">Changes awaiting temple review</p>
+            <p className="mt-1 text-[#9B5B17]">
+              {pendingRevision ? 'Your profile edits' : null}
+              {pendingRevision && pendingPhotoCount > 0 ? ' and ' : null}
+              {pendingPhotoCount > 0 ? `${pendingPhotoCount} new photo${pendingPhotoCount === 1 ? '' : 's'}` : null}
+              {' '}will become visible once the temple approves them. Until then, other devotees see your previously approved profile.
+            </p>
+          </div>
+          {pendingRevision ? (
+            <form action={withdrawProfileChanges}>
+              <button type="submit" className="shrink-0 rounded-full border border-[#9B5B17] px-4 py-2 text-xs font-medium text-[#9B5B17] hover:bg-white">
+                Withdraw edits
+              </button>
+            </form>
+          ) : null}
+        </div>
+      ) : null}
+
+      {isPublic && !pendingRevision && recentRejection ? (
+        <div className="mb-6 rounded-2xl border border-[#E7C8C4] bg-[#FFF7F5] px-5 py-4 text-sm text-[#8D1E31]" role="status">
+          <p className="font-medium">Your last profile changes were not approved</p>
+          <p className="mt-1">
+            {recentRejection.rejectionReason ? `Reason: ${recentRejection.rejectionReason}. ` : ''}
+            Your previously approved profile is still visible. You can edit and resubmit at any time.
+          </p>
+        </div>
+      ) : null}
+
+      {isPublic ? (
+        <p className="mb-6 text-xs text-[#6B5B4F]">
+          Your profile is temple verified, so changes to your details and new photos are reviewed by the temple before other devotees see them. Partner preferences save instantly.
+        </p>
+      ) : null}
+
       {errorMsg ? (
         <div className="mb-6 rounded-2xl border border-[#E7C8C4] bg-[#FFF7F5] px-4 py-3 text-sm text-[#8D1E31]" role="alert">
           {errorMsg}
         </div>
       ) : null}
 
-      <form action={updateProfile} className="space-y-8">
+      {/* Keyed on the pending/approved state so the uncontrolled fields remount
+          (and pick up fresh defaultValues) after a save, withdraw or review. */}
+      <form
+        key={pendingRevision ? `pending-${pendingRevision.updatedAt.toISOString()}` : `live-${dbUser.updatedAt.toISOString()}`}
+        action={updateProfile}
+        className="space-y-8"
+      >
         <SectionCard title="Basic Details" description="The essentials that appear on your profile and help others know you better.">
           <div className="grid md:grid-cols-2 gap-6">
             <Field label="First Name" name="name" defaultValue={nameParts.firstName} required helpText="Use your given first name as it should appear on your profile." />
@@ -491,6 +592,7 @@ export default async function MyProfile({ searchParams }) {
               url: p.url,
               isPrimary: p.isPrimary,
               order: p.order,
+              approved: p.approved,
             }))}
             uploadAction={uploadPhotos}
             setPrimaryAction={setPrimaryPhoto}

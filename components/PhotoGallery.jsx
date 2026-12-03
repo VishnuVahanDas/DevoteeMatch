@@ -8,7 +8,8 @@ import { toast } from 'sonner';
  * Manages multi-photo upload, display, set-as-primary, delete, and drag-to-reorder.
  *
  * Props:
- *   photos        - Array of { id, url, isPrimary, order }
+ *   photos        - Array of { id, url, isPrimary, order, approved }
+ *                   (approved === false: awaiting temple review, hidden from others)
  *   uploadAction  - Server action for upload (receives FormData)
  *   setPrimaryAction - Server action (receives photoId string)
  *   deleteAction  - Server action (receives photoId string)
@@ -56,7 +57,9 @@ export default function PhotoGallery({
 
       const result = await uploadAction(fd);
       if (result.success) {
-        toast.success(`${selected.length} photo(s) uploaded.`);
+        toast.success(result.pendingReview
+          ? `${selected.length} photo(s) uploaded. They will be visible to others after temple approval.`
+          : `${selected.length} photo(s) uploaded.`);
         // Refresh is handled by revalidatePath in the action
       } else {
         toast.error(result.error || 'Upload failed.');
@@ -183,6 +186,13 @@ export default function PhotoGallery({
                 className="w-full aspect-[3/4] object-cover"
               />
 
+              {/* Awaiting temple review */}
+              {photo.approved === false && (
+                <div className="absolute bottom-2 left-2 right-2 bg-[#FFF7E6]/95 text-[#9B5B17] text-[10px] font-medium px-2 py-1 rounded-full text-center">
+                  Pending temple review
+                </div>
+              )}
+
               {/* Primary badge */}
               {photo.isPrimary && (
                 <div className="absolute top-2 left-2 bg-[#9B2335] text-white text-[10px] font-medium px-2 py-0.5 rounded-full">
@@ -197,7 +207,7 @@ export default function PhotoGallery({
 
               {/* Hover actions (always visible on touch/mobile since there's no hover state) */}
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 max-md:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                {!photo.isPrimary && (
+                {!photo.isPrimary && photo.approved !== false && (
                   <button
                     onClick={() => handleSetPrimary(photo.id)}
                     className="bg-white text-[#3E2C22] text-xs font-medium px-3 py-1.5 rounded-full hover:bg-[#FDF8F0] transition-colors"

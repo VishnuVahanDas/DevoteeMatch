@@ -7,16 +7,17 @@
 
 export const TEST_USERS = {
   male: {
-    email: 'radheshyam@test.dev',
-    password: 'test1234',
-    name: 'Radhe Shyam Das',
+    email: 'demo-male@test.dev',
+    password: process.env.TEST_PASSWORD || 'test1234',
+    name: 'Prabhuji (Test Account)',
   },
   female: {
-    email: 'sitaradha@test.dev',
-    password: 'test1234',
-    name: 'Sita Radha Mataji',
+    email: 'demo-female@test.dev',
+    password: process.env.TEST_PASSWORD || 'test1234',
+    name: 'Mataji (Test Account)',
   },
-  // Additional for fuzz / multi-user
+  // Additional for fuzz / multi-user — NOT seeded any more; only exist in a
+  // local throwaway DB. Never create these in production.
   male2: {
     email: 'gauranga@test.dev',
     password: 'test1234',
@@ -27,6 +28,15 @@ export const TEST_USERS = {
     password: 'test1234',
     name: 'Lalita Sundari Mataji',
   },
+};
+
+// There is no seeded temple admin (temple-admin@test.dev was retired and must
+// not be recreated). Admin specs need a real temple authority in a LOCAL
+// throwaway database, passed in via TEST_ADMIN_EMAIL / TEST_ADMIN_PASSWORD.
+export const ADMIN_TEST_USER = {
+  email: process.env.TEST_ADMIN_EMAIL || '',
+  password: process.env.TEST_ADMIN_PASSWORD || '',
+  name: '',
 };
 
 export const PENDING_TEST_USERS = {
@@ -47,7 +57,7 @@ export async function login(page, { email, password }) {
     data: { email, password },
     headers: {
       'Content-Type': 'application/json',
-      'Origin': 'http://localhost:3000',
+      'Origin': new URL(process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000').origin,
     },
   });
 

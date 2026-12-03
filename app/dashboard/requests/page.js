@@ -7,6 +7,7 @@ import { canAccessMatchmaking, getMatchmakingAccessState } from "@/lib/verificat
 import TempleAccessNotice from "@/components/TempleAccessNotice";
 import ViewProfileLink from "@/components/ViewProfileLink";
 import LastSeenBadge from "@/components/LastSeenBadge";
+import PresenceBadge from "@/components/PresenceBadge";
 
 export const dynamic = 'force-dynamic';
 
@@ -119,7 +120,7 @@ export default async function ConnectionRequests() {
               return (
                 <div key={conn.id} className="border-b border-[#E8DFD0] py-3 last:border-0">
                   <div className="font-medium">{other.name}</div>
-                  <LastSeenBadge date={other.lastSeen} className="text-xs text-[#6B5B4F]/70" />
+                  <PresenceBadge userId={other.id} lastSeen={other.lastSeen} />
                   <div className="flex flex-wrap gap-2 mt-2 items-center">
                     <ViewProfileLink userId={other.id} />
                     <Link href="/dashboard/messages" className="text-xs text-[#9B2335] hover:underline">Begin Conversation →</Link>

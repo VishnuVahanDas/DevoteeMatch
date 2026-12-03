@@ -105,6 +105,15 @@ export default async function TempleReviewPage({ searchParams }) {
   const pendingProfiles = allProfiles.filter(p => p.verificationStatus === VERIFICATION_STATUSES.PENDING);
   const readyProfiles = allProfiles.filter(p => p.verificationStatus === VERIFICATION_STATUSES.VERIFIED);
 
+  const [pendingRevisionUsers, pendingPhotoUsers] = await Promise.all([
+    prisma.profileRevision.findMany({ where: { status: 'PENDING' }, select: { userId: true } }),
+    prisma.profilePhoto.findMany({ where: { approved: false }, distinct: ['userId'], select: { userId: true } }),
+  ]);
+  const pendingChangesCount = new Set([
+    ...pendingRevisionUsers.map((r) => r.userId),
+    ...pendingPhotoUsers.map((p) => p.userId),
+  ]).size;
+
   const totalReviewable = readyProfiles.length;
   const pendingEmailCount = pendingProfiles.length;
   const approvedCount = publicProfiles.length;
@@ -206,6 +215,19 @@ export default async function TempleReviewPage({ searchParams }) {
             </div>
           )}
         </div>
+      ) : null}
+
+      {pendingChangesCount > 0 ? (
+        <Link
+          href="/dashboard/admin/changes"
+          className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-[#C9A961]/40 bg-[#FFF7E6] px-5 py-4 text-sm text-[#7A4A12] hover:bg-[#FFF1D6]"
+        >
+          <span>
+            <span className="font-medium">{pendingChangesCount} verified profile{pendingChangesCount === 1 ? ' has' : 's have'} changes awaiting review.</span>{' '}
+            Public profiles keep showing the approved version until you review them.
+          </span>
+          <span className="shrink-0 font-medium text-[#9B2335]">Review changes →</span>
+        </Link>
       ) : null}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">

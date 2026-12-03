@@ -14,6 +14,8 @@ function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
+  // Set by temple-authority invites (lib/temple-authority-actions.js); only changes wording.
+  const isInvite = searchParams.get("invite") === "1";
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -59,7 +61,9 @@ function ResetPasswordForm() {
         throw new Error(error.message || "Failed to reset password.");
       }
 
-      toast.success("Your password has been reset successfully. Please sign in with your new password.");
+      toast.success(isInvite
+        ? "Your password is set. Please sign in with your email and new password."
+        : "Your password has been reset successfully. Please sign in with your new password.");
       router.push("/login");
     } catch (err) {
       toast.error(err.message || "Failed to reset password. The link may have expired.");
@@ -76,8 +80,12 @@ function ResetPasswordForm() {
             <DevotionalLogo size="lg" showTagline />
           </Link>
           <LotusIcon size={36} className="mx-auto mb-3 text-[#9B2335]" />
-          <h1 className="text-4xl font-semibold tracking-tight">Set new password</h1>
-          <p className="mt-2 text-[#6B5B4F]">Choose a strong new password for your account.</p>
+          <h1 className="text-4xl font-semibold tracking-tight">{isInvite ? "Set your password" : "Set new password"}</h1>
+          <p className="mt-2 text-[#6B5B4F]">
+            {isInvite
+              ? "Welcome, temple authority. Choose a strong password to activate your account."
+              : "Choose a strong new password for your account."}
+          </p>
         </div>
 
         <div className="sacred-card p-8 rounded-2xl">
@@ -106,7 +114,7 @@ function ResetPasswordForm() {
             </div>
 
             <Button type="submit" variant="primary" className="w-full" disabled={isLoading}>
-              {isLoading ? "Resetting password..." : "Reset Password"}
+              {isLoading ? "Saving password..." : isInvite ? "Set Password" : "Reset Password"}
             </Button>
           </form>
         </div>

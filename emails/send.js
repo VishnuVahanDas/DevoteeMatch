@@ -3,9 +3,11 @@ import nodemailer from "nodemailer";
 import { render } from "@react-email/render";
 import VerificationEmail from "./templates/verification-email.jsx";
 import ResetPasswordEmail from "./templates/reset-password-email.jsx";
+import TempleAuthorityInviteEmail from "./templates/temple-authority-invite-email.jsx";
 import PendingApprovalEmail from "./templates/pending-approval-email.jsx";
 import ProfileApprovedEmail from "./templates/profile-approved-email.jsx";
 import ProfileSuggestionEmail from "./templates/profile-suggestion-email.jsx";
+import ProfileChangesReviewedEmail from "./templates/profile-changes-reviewed-email.jsx";
 
 const isProd = process.env.NODE_ENV === "production";
 const DEFAULT_FROM_EMAIL = "DevoteeMatch <no-reply@devoteematch.local>";
@@ -211,6 +213,16 @@ export async function sendResetPasswordEmail({ to, url, name }) {
   });
 }
 
+export async function sendTempleAuthorityInviteEmail({ to, url, name }) {
+  await sendEmail({
+    to,
+    subject: "You've been added as a DevoteeMatch temple authority",
+    react: TempleAuthorityInviteEmail({ url, name }),
+    url,
+    type: "reset",
+  });
+}
+
 export async function sendPendingApprovalEmail({ to, name }) {
   await sendEmail({
     to,
@@ -237,5 +249,17 @@ export async function sendProfileSuggestionEmail({ to, name, suggestedName, url 
     react: ProfileSuggestionEmail({ name, suggestedName, url }),
     url,
     type: "profile-suggestion",
+  });
+}
+
+export async function sendProfileChangesReviewedEmail({ to, name, approved, reason, url }) {
+  await sendEmail({
+    to,
+    subject: approved
+      ? "Your DevoteeMatch profile changes are live"
+      : "Your DevoteeMatch profile changes were not approved",
+    react: ProfileChangesReviewedEmail({ name, approved, reason, url }),
+    url,
+    type: approved ? "profile-changes-approved" : "profile-changes-rejected",
   });
 }

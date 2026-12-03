@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import DashboardShell from "@/components/DashboardShell";
+import PresenceProvider from "@/components/PresenceProvider";
 import { USER_ROLES, canAccessMatchmaking, getMatchmakingAccessState } from "@/lib/verification";
 import { getUnreadNotificationCount } from "@/lib/notification-actions";
 
@@ -54,8 +55,11 @@ export default async function DashboardLayout({ children }) {
 
   if (isTempleAdmin) {
     navItems.push({ href: "/dashboard/admin", label: "Temple Review", icon: "ShieldCheck" });
+    navItems.push({ href: "/dashboard/admin/changes", label: "Profile Changes", icon: "FilePenLine" });
     navItems.push({ href: "/dashboard/admin/reports", label: "Reports", icon: "Flag" });
     navItems.push({ href: "/dashboard/admin/interactions", label: "Interactions", icon: "Users" });
+    navItems.push({ href: "/dashboard/admin/authorities", label: "Temple Authorities", icon: "UserCog" });
+    navItems.push({ href: "/dashboard/admin/site", label: "Site Status", icon: "Rocket" });
   }
 
   const statusBadge = isTempleAdmin
@@ -82,7 +86,8 @@ export default async function DashboardLayout({ children }) {
       statusDescription={statusDescription}
       unreadNotificationCount={unreadNotificationCount}
     >
-      {children}
+      {/* Only matchmaking-enabled users have matches, so only they need presence. */}
+      <PresenceProvider enabled={canBrowseMatches}>{children}</PresenceProvider>
     </DashboardShell>
   );
 }

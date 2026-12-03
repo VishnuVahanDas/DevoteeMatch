@@ -20,7 +20,7 @@ npm run test:e2e:install   # if you want to add this script
    ```bash
    npm run prisma:generate
    npm run db:push      # or migrate
-   npm run db:seed      # Creates verified @test.dev users with password "test1234"
+   npm run db:seed      # Creates the two demo accounts (local password "test1234")
    ```
 
 3. Run tests (Playwright config will auto-start `npm run dev`):
@@ -41,17 +41,16 @@ npm run test:e2e:install   # if you want to add this script
 - **messaging.spec.js**: Sidebar, thread loading, sending messages (realtime via Socket.io), authz on fake connectionId.
 - **security-fuzz.spec.js**: Malicious inputs (XSS, long strings, injection), search param fuzzing, rate limit smoke, unauthorized access to messages/rooms, profile abuse. Added coverage for new sign-in approval hot-path (pending temple blocks login + dashboard).
 
-## Test Accounts (from seed)
+## Test Accounts
 
-All passwords: `test1234`
+> ⚠️ **Never run this suite against the production database.** The signup tests create a new `@example.com` account on every run. Point `DATABASE_URL` at a local, throwaway Postgres first.
 
-- radheshyam@test.dev (male, Vrindavan)
-- sitaradha@test.dev (female, Mayapur)
-- gauranga@test.dev, lalita@test.dev, etc.
+The seed now creates only the two demo accounts (see "Demo / test accounts" in the root `README.md`):
 
-Most seeded users are public (`emailVerified: true` + `verificationStatus: 'temple_verified'`), and `sitaradha@test.dev` is left at the temple-review stage (`verificationStatus: 'verified'`) so the approval flow can be exercised in the admin queue.
+- `demo-male@test.dev` (`TEST_USERS.male`)
+- `demo-female@test.dev` (`TEST_USERS.female`)
 
-Some have pre-created ACCEPTED connections + messages (for messaging tests).
+The specs that use `male2`, `female2`, `unverified@test.dev` or the seeded connections/messages expect extra users. Those users are no longer seeded. Create them only in a local throwaway database, never in production.
 
 ## Sensitive Surfaces Tested
 
