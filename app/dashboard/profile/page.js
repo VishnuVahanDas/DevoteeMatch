@@ -9,6 +9,8 @@ import Link from "next/link";
 import { VERIFICATION_STATUSES, USER_ROLES } from "@/lib/verification";
 import RepeatableTable from "@/components/RepeatableTable";
 import PhotoGallery from "@/components/PhotoGallery";
+import ProfileSaveToast from "@/components/ProfileSaveToast";
+import ProfileSubmitButton from "@/components/ProfileSubmitButton";
 import InitiationFields from "@/components/InitiationFields";
 import PartnerFilterFields from "@/components/PartnerFilterFields";
 import { applyRevisionToUser } from "@/lib/profile-revision";
@@ -638,15 +640,22 @@ export default async function MyProfile({ searchParams }) {
         </SectionCard>
 
         <div className="flex flex-wrap gap-3">
-          <button type="submit" className="sacred-button sacred-button-primary px-8 py-3 rounded-full text-sm font-medium">
-            Save Changes
-          </button>
+          <ProfileSubmitButton />
           <Link href="/dashboard" className="px-8 py-3 border border-[#E8DFD0] rounded-full text-sm hover:bg-[#FDF8F0]">
             Cancel
           </Link>
         </div>
       </form>
 
+      <ProfileSaveToast
+        key={`${params?.saved ?? ''}-${params?.error ?? ''}-${pendingRevision ? pendingRevision.updatedAt.toISOString() : dbUser.updatedAt.toISOString()}`}
+        tone={errorMsg ? 'error' : 'success'}
+        message={
+          errorMsg
+            || (savedSuccess ? 'Profile updated successfully.' : null)
+            || (savedPending ? 'Changes saved and sent to the temple for review. Partner preferences are updated right away.' : null)
+        }
+      />
     </div>
   );
 }
