@@ -1,6 +1,7 @@
 import { getAge } from "@/lib/matching";
 import { VERIFICATION_STATUSES } from "@/lib/verification";
 import FullQuestionnaireDetails from "@/components/FullQuestionnaireDetails";
+import { ProfileMainPhoto, ProfilePhotoGrid } from "@/components/ProfilePhotoViewer";
 import { getQuestionnaireSections } from "@/lib/profile-questionnaire";
 
 // Fields a viewer is allowed to see on another devotee's profile. Shared by
@@ -156,11 +157,7 @@ export default function PublicProfileView({
           <section className="sacred-card p-8 rounded-2xl">
             <div className="flex flex-col lg:flex-row lg:items-start gap-6">
               {profile.profilePhoto ? (
-                <img
-                  src={profile.profilePhoto}
-                  alt={profile.name}
-                  className="w-36 h-36 rounded-3xl object-cover border border-[#E8DFD0] flex-shrink-0"
-                />
+                <ProfileMainPhoto src={profile.profilePhoto} photos={sortedPhotos} name={profile.name} />
               ) : (
                 <div className="w-36 h-36 rounded-3xl bg-[#E8DFD0] flex items-center justify-center text-5xl flex-shrink-0">
                   🙏
@@ -207,27 +204,7 @@ export default function PublicProfileView({
           {galleryImages.length > 1 && (
             <section className="sacred-card p-6 rounded-2xl">
               <h2 className="text-lg font-semibold tracking-tight mb-4">Photos ({galleryImages.length})</h2>
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
-                {galleryImages.map((photo, idx) => (
-                  <div
-                    key={photo.id}
-                    className={`relative rounded-xl overflow-hidden border-2 ${
-                      photo.isPrimary ? 'border-[#9B2335] ring-1 ring-[#9B2335]/20' : 'border-[#E8DFD0]'
-                    }`}
-                  >
-                    <img
-                      src={photo.url}
-                      alt={`${profile.name}'s photo ${idx + 1}`}
-                      className="w-full aspect-[3/4] object-cover"
-                    />
-                    {photo.isPrimary && (
-                      <div className="absolute bottom-1 left-1 bg-[#9B2335]/80 text-white text-[9px] font-medium px-1.5 py-0.5 rounded">
-                        Primary
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+              <ProfilePhotoGrid photos={galleryImages} name={profile.name} />
             </section>
           )}
 
